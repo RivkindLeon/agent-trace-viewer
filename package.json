@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
-    "test": "node --test packages/*/test/*.test.ts",
+    "test": "node --test packages/*/test/*.test.ts tools/*.test.ts",
     "check": "npm run typecheck && npm run test"
   },
   "devDependencies": {
