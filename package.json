@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
     "test": "node --test packages/*/test/*.test.ts tools/*.test.ts",
-    "check": "npm run typecheck && npm run test"
+    "check:fixtures": "node tools/check-fixtures.ts",
+    "check": "npm run typecheck && npm run test && npm run check:fixtures"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",
