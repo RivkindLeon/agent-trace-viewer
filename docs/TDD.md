@@ -48,6 +48,12 @@ type Step = {
   raw: number[];                                // source line numbers, for "show raw"
 };
 
+type ParseWarning = {
+  kind: 'invalid-json' | 'unknown-record' | 'truncated-line' | 'unpaired-tool-call';
+  line: number;  // 1-based source line; use the call's line for an unpaired call
+  message: string;  // short human-readable description; no raw payloads or secrets
+};
+
 type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number; reasoning?: number };
 ```
 
