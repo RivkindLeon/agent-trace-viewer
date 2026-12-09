@@ -18,7 +18,7 @@ Done when: a PR with a deliberately failing test goes red, and green after the f
 
 ## M1 — Claude Code parser and normalised model
 
-- [x] M1.1 Types for the normalised model (`core/model.ts`) exactly as in TDD
+- [x] M1.1 Types for the normalised model (`core/model.ts`) exactly as in TDD (PR #6)
 - [ ] M1.2 `tools/make-fixture.ts` + fixture `claude-basic` (prompt → thinking → 3 tool calls → answer)
 - [ ] M1.3 Claude Code parser: messages, thinking, tool call/result pairing, durations, usage per request
 - [ ] M1.4 Subagent lanes (`isSidechain`), `pr-link`, `custom-title`, `cost-state`; fixture `claude-subagent`
