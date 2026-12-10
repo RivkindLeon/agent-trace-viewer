@@ -1,0 +1,121 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Every value in this scenario is invented. Keep fixtures reproducible and never
+// derive them from a real session, including a redacted real session.
+const sessionId = 'synthetic-claude-basic';
+const cwd = '/home/demo/project';
+const model = 'claude-synthetic-model';
+const at = (second: number): string => `2026-01-01T00:00:${String(second).padStart(2, '0')}.000Z`;
+
+type Usage = {
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_input_tokens: number;
+  cache_read_input_tokens: number;
+};
+
+function envelope(type: 'user' | 'assistant', second: number, uuid: string, parentUuid: string | null) {
+  return {
+    type,
+    uuid,
+    parentUuid,
+    sessionId,
+    timestamp: at(second),
+    cwd,
+    gitBranch: 'main',
+    isSidechain: false,
+  };
+}
+
+function assistant(
+  second: number,
+  uuid: string,
+  parentUuid: string,
+  content: unknown[],
+  usage: Usage,
+) {
+  return {
+    ...envelope('assistant', second, uuid, parentUuid),
+    message: {
+      id: `msg_synthetic_${second}`,
+      type: 'message',
+      role: 'assistant',
+      model,
+      content,
+      stop_reason: content.some(block =>
+        typeof block === 'object' && block !== null && 'type' in block && block.type === 'tool_use',
+      ) ? 'tool_use' : 'end_turn',
+      usage,
+    },
+  };
+}
+
+function result(second: number, uuid: string, parentUuid: string, callId: string, output: string) {
+  return {
+    ...envelope('user', second, uuid, parentUuid),
+    message: {
+      role: 'user',
+      content: [{ type: 'tool_result', tool_use_id: callId, content: output, is_error: false }],
+    },
+  };
+}
+
+export function makeClaudeBasicFixture(): { sessionJsonl: string; expectedJson: string } {
+  const records = [
+    {
+      ...envelope('user', 0, 'event-1', null),
+      message: { role: 'user', content: 'Inspect the demo project and run its tests.' },
+    },
+    assistant(1, 'event-2', 'event-1', [
+      { type: 'thinking', thinking: 'I should inspect the project before running tests.' },
+      { type: 'tool_use', id: 'toolu_synthetic_1', name: 'Read', input: { file_path: `${cwd}/package.json` } },
+    ], { input_tokens: 120, output_tokens: 30, cache_creation_input_tokens: 50, cache_read_input_tokens: 0 }),
+    result(2, 'event-3', 'event-2', 'toolu_synthetic_1', '{"scripts":{"test":"node --test"}}'),
+    assistant(3, 'event-4', 'event-3', [
+      { type: 'tool_use', id: 'toolu_synthetic_2', name: 'Bash', input: { command: 'ls src' } },
+    ], { input_tokens: 80, output_tokens: 20, cache_creation_input_tokens: 0, cache_read_input_tokens: 40 }),
+    result(4, 'event-5', 'event-4', 'toolu_synthetic_2', 'index.ts'),
+    assistant(5, 'event-6', 'event-5', [
+      { type: 'tool_use', id: 'toolu_synthetic_3', name: 'Bash', input: { command: 'npm test' } },
+    ], { input_tokens: 90, output_tokens: 25, cache_creation_input_tokens: 0, cache_read_input_tokens: 60 }),
+    result(6, 'event-7', 'event-6', 'toolu_synthetic_3', '1 test passed'),
+    assistant(7, 'event-8', 'event-7', [
+      { type: 'text', text: 'The demo project has one source file, and its test passed.' },
+    ], { input_tokens: 70, output_tokens: 35, cache_creation_input_tokens: 0, cache_read_input_tokens: 80 }),
+  ];
+
+  const expected = {
+    overview: {
+      source: 'claude-code',
+      id: sessionId,
+      startedAt: at(0),
+      endedAt: at(7),
+      durationMs: 7000,
+      models: [model],
+      turns: 1,
+      toolCalls: 3,
+      usage: { input: 360, output: 110, cacheRead: 180, cacheWrite: 50 },
+    },
+    stepKinds: ['user', 'thinking', 'tool', 'tool', 'tool', 'assistant'],
+    findings: [],
+  };
+
+  return {
+    sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n`,
+  };
+}
+
+export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
+  const directory = resolve(root, 'claude-basic');
+  const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(resolve(directory, 'session.jsonl'), sessionJsonl);
+  writeFileSync(resolve(directory, 'expected.json'), expectedJson);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  writeClaudeBasicFixture();
+}

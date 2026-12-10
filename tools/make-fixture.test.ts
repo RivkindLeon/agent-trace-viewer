@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { test } from 'node:test';
+import { checkFixtures } from './check-fixtures.ts';
+import { makeClaudeBasicFixture } from './make-fixture.ts';
+
+test('claude-basic is reproducible and passes the fixture guard', () => {
+  const fixture = makeClaudeBasicFixture();
+  const directory = resolve('fixtures/claude-basic');
+  assert.equal(readFileSync(resolve(directory, 'session.jsonl'), 'utf8'), fixture.sessionJsonl);
+  assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
+  assert.deepEqual(checkFixtures(resolve('fixtures')), []);
+});
+
+test('claude-basic has a prompt, thinking, three paired tool calls, and an answer', () => {
+  const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
+  const records = sessionJsonl.trimEnd().split('\n').map(line => JSON.parse(line));
+  const expected = JSON.parse(expectedJson);
+  const assistantRecords = records.filter(record => record.type === 'assistant');
+  const blocks = assistantRecords.flatMap(record => record.message.content);
+  const calls = blocks.filter(block => block.type === 'tool_use');
+  const results = records.flatMap(record => record.message.content instanceof Array
+    ? record.message.content.filter((block: { type: string }) => block.type === 'tool_result')
+    : []);
+
+  assert.equal(records[0].message.content, 'Inspect the demo project and run its tests.');
+  assert.equal(blocks[0].type, 'thinking');
+  assert.equal(calls.length, 3);
+  assert.deepEqual(results.map(result => result.tool_use_id), calls.map(call => call.id));
+  assert.equal(blocks.at(-1).type, 'text');
+  assert.equal(expected.overview.toolCalls, calls.length);
+  assert.equal(expected.overview.durationMs,
+    Date.parse(records.at(-1).timestamp) - Date.parse(records[0].timestamp));
+  assert.deepEqual(expected.overview.usage, assistantRecords.reduce((totals, record) => {
+    const usage = record.message.usage;
+    totals.input += usage.input_tokens;
+    totals.output += usage.output_tokens;
+    totals.cacheRead += usage.cache_read_input_tokens;
+    totals.cacheWrite += usage.cache_creation_input_tokens;
+    return totals;
+  }, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }));
+  assert.deepEqual(expected.stepKinds, ['user', 'thinking', 'tool', 'tool', 'tool', 'assistant']);
+  assert.deepEqual(expected.findings, []);
+});
