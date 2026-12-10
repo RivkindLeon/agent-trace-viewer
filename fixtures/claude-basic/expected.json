@@ -1,0 +1,29 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:07.000Z",
+    "durationMs": 7000,
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 3,
+    "usage": {
+      "input": 360,
+      "output": 110,
+      "cacheRead": 180,
+      "cacheWrite": 50
+    }
+  },
+  "stepKinds": [
+    "user",
+    "thinking",
+    "tool",
+    "tool",
+    "tool",
+    "assistant"
+  ],
+  "findings": []
+}
