@@ -20,7 +20,7 @@ Done when: a PR with a deliberately failing test goes red, and green after the f
 
 - [x] M1.1 Types for the normalised model (`core/model.ts`) exactly as in TDD (PR #6)
 - [x] M1.2 `tools/make-fixture.ts` + fixture `claude-basic` (prompt → thinking → 3 tool calls → answer) (PR #7)
-- [x] M1.3 Claude Code parser: messages, thinking, tool call/result pairing, durations, usage per request
+- [x] M1.3 Claude Code parser: messages, thinking, tool call/result pairing, durations, usage per request (PR #8)
 - [ ] M1.4 Subagent lanes (`isSidechain`), `pr-link`, `custom-title`, `cost-state`; fixture `claude-subagent`
 - [ ] M1.5 File operations from `Read`/`Edit`/`Write`/`MultiEdit`; fixture `claude-files`
 - [ ] M1.6 Robustness: bad JSON lines, unknown types, truncated last line → warnings, never throw; fixture `claude-broken`
