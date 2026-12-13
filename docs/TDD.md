@@ -95,6 +95,13 @@ Use invented values for fixtures. For example, a fixture may contain a `pr-link`
 `https://github.com/example/demo/pull/12`, a `custom-title` with `customTitle` set to `Example session`,
 and a `cost-state` with `totalCostUSD` set to `0.25` and `hasUnknownModelCost` set to `false`.
 
+For Claude Code file operations, map successful `Read` to `read`, and successful `Edit` or `MultiEdit` to
+`edit`. A successful `Write` maps to `edit` if earlier transcript evidence shows the same path already
+existed (for example, a successful `Read`, `Edit`, or `Write` for that path); map it to `create` only when
+the transcript explicitly shows that the path was missing before the write. If neither condition is proven,
+omit the file operation rather than infer from the tool name. Ignore failed file-tool calls. Use synthetic
+records only in fixtures.
+
 ## Analyses (`core/analyze/*`)
 
 Pure functions `Session → Finding[]`, each with thresholds in one config object and unit tests:
