@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -63,5 +63,14 @@ test('claude-files is reproducible and covers read, edit, create, and unknown Wr
   assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
   const expected = JSON.parse(fixture.expectedJson);
   assert.deepEqual(expected.files.map((files: unknown[]) => files.length), [1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0]);
+  assert.deepEqual(checkFixtures(resolve('fixtures')), []);
+});
+
+test('claude-broken is reproducible and has an unterminated final line', () => {
+  const fixture = makeClaudeBrokenFixture();
+  const directory = resolve('fixtures/claude-broken');
+  assert.equal(readFileSync(resolve(directory, 'session.jsonl'), 'utf8'), fixture.sessionJsonl);
+  assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
+  assert.equal(fixture.sessionJsonl.endsWith('\n'), false);
   assert.deepEqual(checkFixtures(resolve('fixtures')), []);
 });

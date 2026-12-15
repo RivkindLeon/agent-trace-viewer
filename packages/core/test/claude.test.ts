@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeClaudeBasicFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture } from '../../../tools/make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture } from '../../../tools/make-fixture.ts';
 import { detectClaude, parseClaude } from '../src/index.ts';
 
 const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -134,4 +134,35 @@ test('file evidence follows result order and ignores unpaired or malformed calls
     [{ path, op: 'edit' }], [{ path, op: 'read' }], [], [],
   ]);
   assert.deepEqual(session.warnings.map(warning => warning.kind), ['unpaired-tool-call']);
+});
+
+test('Claude broken fixture preserves known steps and reports malformed and unknown records', async () => {
+  const { sessionJsonl, expectedJson } = makeClaudeBrokenFixture();
+  const expected = JSON.parse(expectedJson);
+  const session = await parseClaude(sessionJsonl);
+  assert.deepEqual(session.steps.map(step => step.kind), expected.stepKinds);
+  assert.deepEqual(session.warnings.map(({ kind, line }) => ({ kind, line })), expected.warnings);
+  assert.equal(session.steps[2]?.tool?.output, undefined);
+  assert.equal(session.id, expected.overview.id);
+  assert.deepEqual(session.usage, expected.overview.usage);
+  assert.equal(session.startedAt, expected.overview.startedAt);
+  assert.equal(session.endedAt, expected.overview.endedAt);
+});
+
+test('a malformed final line with a terminator is invalid JSON, not a truncated line', async () => {
+  const session = await parseClaude('{"type":"assistant", broken}\n');
+  assert.deepEqual(session.warnings.map(({ kind, line }) => ({ kind, line })),
+    [{ kind: 'invalid-json', line: 1 }]);
+});
+
+test('Claude parsing accepts primitive records and broken lines from async input', async () => {
+  const lines = ['null', '[]', '{"type":"future"}', '{"type":"assistant"'];
+  const session = await parseClaude((async function* () { yield* lines; })());
+  assert.deepEqual(session.steps.map(step => step.kind), ['other']);
+  assert.deepEqual(session.warnings.map(({ kind, line }) => ({ kind, line })), [
+    { kind: 'unknown-record', line: 1 },
+    { kind: 'unknown-record', line: 2 },
+    { kind: 'unknown-record', line: 3 },
+    { kind: 'truncated-line', line: 4 },
+  ]);
 });

@@ -210,6 +210,38 @@ export function makeClaudeFilesFixture(): { sessionJsonl: string; expectedJson: 
   };
 }
 
+export function makeClaudeBrokenFixture(): { sessionJsonl: string; expectedJson: string } {
+  const records = [
+    JSON.stringify({ ...envelope('user', 0, 'broken-prompt', null),
+      message: { role: 'user', content: 'Inspect the synthetic project.' } }),
+    '{"type":"assistant", broken}',
+    JSON.stringify({ type: 'synthetic-extension', sessionId, timestamp: at(2),
+      note: 'An invented future record type.' }),
+    JSON.stringify(assistant(3, 'broken-call', 'broken-prompt', [
+      { type: 'tool_use', id: 'toolu_broken_1', name: 'Bash', input: { command: 'npm test' } },
+    ], { input_tokens: 10, output_tokens: 2, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 })),
+  ];
+  const expected = {
+    overview: {
+      source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: at(3),
+      durationMs: 3000, models: [model], turns: 1, toolCalls: 1,
+      usage: { input: 10, output: 2, cacheRead: 0, cacheWrite: 0 },
+    },
+    stepKinds: ['user', 'other', 'tool'],
+    warnings: [
+      { kind: 'invalid-json', line: 2 },
+      { kind: 'unknown-record', line: 3 },
+      { kind: 'unpaired-tool-call', line: 4 },
+      { kind: 'truncated-line', line: 5 },
+    ],
+    findings: [],
+  };
+  return {
+    sessionJsonl: `${records.join('\n')}\n{"type":"assistant"`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n`,
+  };
+}
+
 export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   const directory = resolve(root, 'claude-basic');
   const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -234,8 +266,17 @@ export function writeClaudeFilesFixture(root = resolve('fixtures')): void {
   writeFileSync(resolve(directory, 'expected.json'), expectedJson);
 }
 
+export function writeClaudeBrokenFixture(root = resolve('fixtures')): void {
+  const directory = resolve(root, 'claude-broken');
+  const { sessionJsonl, expectedJson } = makeClaudeBrokenFixture();
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(resolve(directory, 'session.jsonl'), sessionJsonl);
+  writeFileSync(resolve(directory, 'expected.json'), expectedJson);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeClaudeBasicFixture();
   writeClaudeSubagentFixture();
   writeClaudeFilesFixture();
+  writeClaudeBrokenFixture();
 }

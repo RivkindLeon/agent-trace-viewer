@@ -20,15 +20,20 @@ const validUrl = (value: unknown): value is string => {
 };
 const blocks = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 
-function lineIterator(lines: Lines): AsyncIterable<string> {
+function lineIterator(lines: Lines): AsyncIterable<{ text: string; terminated: boolean }> {
   if (typeof lines === 'string') {
     return (async function* () {
+      const terminated = /\r?\n$/.test(lines);
       const parts = lines.split(/\r?\n/);
-      if (parts.at(-1) === '') parts.pop();
-      yield* parts;
+      if (terminated) parts.pop();
+      for (let index = 0; index < parts.length; index++) {
+        yield { text: parts[index]!, terminated: index < parts.length - 1 || terminated };
+      }
     })();
   }
-  return (async function* () { yield* lines; })();
+  return (async function* () {
+    for await (const text of lines) yield { text, terminated: /\r?\n$/.test(text) };
+  })();
 }
 
 function messageUsage(message: RecordValue): Usage | undefined {
@@ -123,12 +128,17 @@ export async function parseClaude(lines: Lines): Promise<Session> {
   const requests = new Map<string, { usage: Usage; step?: Step }>();
   const timestamps: string[] = [];
   let lineNumber = 0;
+  let malformed: { line: number; terminated: boolean } | undefined;
 
-  for await (const line of lineIterator(lines)) {
+  for await (const { text: line, terminated } of lineIterator(lines)) {
     lineNumber++;
+    if (malformed) {
+      session.warnings.push({ kind: 'invalid-json', line: malformed.line, message: 'Invalid JSON record' });
+      malformed = undefined;
+    }
     let record: RecordValue | undefined;
     try { record = object(JSON.parse(line)); } catch {
-      session.warnings.push({ kind: 'invalid-json', line: lineNumber, message: 'Invalid JSON record' });
+      malformed = { line: lineNumber, terminated };
       continue;
     }
     if (!record) {
@@ -238,9 +248,15 @@ export async function parseClaude(lines: Lines): Promise<Session> {
     }
   }
 
+  if (malformed) {
+    session.warnings.push(malformed.terminated
+      ? { kind: 'invalid-json', line: malformed.line, message: 'Invalid JSON record' }
+      : { kind: 'truncated-line', line: malformed.line, message: 'Incomplete final JSON record' });
+  }
   for (const { line } of calls.values()) {
     session.warnings.push({ kind: 'unpaired-tool-call', line, message: 'Tool call has no result' });
   }
+  session.warnings.sort((a, b) => a.line - b.line);
   timestamps.sort();
   session.startedAt = timestamps[0] ?? '';
   session.endedAt = timestamps.at(-1) ?? '';

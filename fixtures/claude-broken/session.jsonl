@@ -1,0 +1,5 @@
+{"type":"user","uuid":"broken-prompt","parentUuid":null,"sessionId":"synthetic-claude-basic","timestamp":"2026-01-01T00:00:00.000Z","cwd":"/home/demo/project","gitBranch":"main","isSidechain":false,"message":{"role":"user","content":"Inspect the synthetic project."}}
+{"type":"assistant", broken}
+{"type":"synthetic-extension","sessionId":"synthetic-claude-basic","timestamp":"2026-01-01T00:00:02.000Z","note":"An invented future record type."}
+{"type":"assistant","uuid":"broken-call","parentUuid":"broken-prompt","sessionId":"synthetic-claude-basic","timestamp":"2026-01-01T00:00:03.000Z","cwd":"/home/demo/project","gitBranch":"main","isSidechain":false,"message":{"id":"msg_synthetic_3","type":"message","role":"assistant","model":"claude-synthetic-model","content":[{"type":"tool_use","id":"toolu_broken_1","name":"Bash","input":{"command":"npm test"}}],"stop_reason":"tool_use","usage":{"input_tokens":10,"output_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}
+{"type":"assistant"
