@@ -52,12 +52,12 @@ function assistant(
   };
 }
 
-function result(second: number, uuid: string, parentUuid: string, callId: string, output: string) {
+function result(second: number, uuid: string, parentUuid: string, callId: string, output: string, isError = false) {
   return {
     ...envelope('user', second, uuid, parentUuid),
     message: {
       role: 'user',
-      content: [{ type: 'tool_result', tool_use_id: callId, content: output, is_error: false }],
+      content: [{ type: 'tool_result', tool_use_id: callId, content: output, is_error: isError }],
     },
   };
 }
@@ -149,6 +149,67 @@ export function makeClaudeSubagentFixture(): { sessionJsonl: string; expectedJso
   };
 }
 
+export function makeClaudeFilesFixture(): { sessionJsonl: string; expectedJson: string } {
+  const existing = `${cwd}/src/index.ts`;
+  const created = `${cwd}/src/new.ts`;
+  const unknown = `${cwd}/src/unknown.ts`;
+  const calls = [
+    { name: 'Read', path: existing, output: 'export const value = 1;' },
+    { name: 'Edit', path: existing, output: 'Updated file.' },
+    { name: 'MultiEdit', path: existing, output: 'Applied two edits.' },
+    { name: 'Write', path: existing, output: 'Wrote file.' },
+    { name: 'Read', path: created, output: 'File does not exist.', isError: true },
+    { name: 'Write', path: created, output: 'Created file.' },
+    { name: 'Write', path: created, output: 'Rewrote file.' },
+    { name: 'Write', path: unknown, output: 'Wrote file.' },
+    { name: 'Edit', path: existing, output: 'Edit failed.', isError: true },
+    { name: 'Read', path: unknown, output: 'Permission denied.', isError: true },
+    { name: 'Write', path: `${cwd}/src/another.ts`, output: 'Write failed.', isError: true },
+  ];
+  const zeroUsage = { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const records = [
+    { ...envelope('user', 0, 'files-prompt', null),
+      message: { role: 'user', content: 'Inspect and update synthetic project files.' } },
+    ...calls.flatMap((call, index) => {
+      const callId = `toolu_files_${index + 1}`;
+      const callUuid = `files-call-${index + 1}`;
+      return [
+        assistant(index * 2 + 1, callUuid, 'files-prompt', [
+          { type: 'tool_use', id: callId, name: call.name, input: { file_path: call.path } },
+        ], zeroUsage),
+        result(index * 2 + 2, `files-result-${index + 1}`, callUuid,
+          callId, call.output, call.isError),
+      ];
+    }),
+    assistant(23, 'files-answer', 'files-prompt', [
+      { type: 'text', text: 'The synthetic file operations are complete.' },
+    ], zeroUsage),
+  ];
+  const expected = {
+    overview: {
+      source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: at(23),
+      durationMs: 23000, models: [model], turns: 1, toolCalls: calls.length,
+      usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    },
+    stepKinds: ['user', ...calls.map(() => 'tool'), 'assistant'],
+    files: [
+      [{ path: existing, op: 'read' }],
+      [{ path: existing, op: 'edit' }],
+      [{ path: existing, op: 'edit' }],
+      [{ path: existing, op: 'edit' }],
+      [],
+      [{ path: created, op: 'create' }],
+      [{ path: created, op: 'edit' }],
+      [], [], [], [],
+    ],
+    findings: [],
+  };
+  return {
+    sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n`,
+  };
+}
+
 export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   const directory = resolve(root, 'claude-basic');
   const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -165,7 +226,16 @@ export function writeClaudeSubagentFixture(root = resolve('fixtures')): void {
   writeFileSync(resolve(directory, 'expected.json'), expectedJson);
 }
 
+export function writeClaudeFilesFixture(root = resolve('fixtures')): void {
+  const directory = resolve(root, 'claude-files');
+  const { sessionJsonl, expectedJson } = makeClaudeFilesFixture();
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(resolve(directory, 'session.jsonl'), sessionJsonl);
+  writeFileSync(resolve(directory, 'expected.json'), expectedJson);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeClaudeBasicFixture();
   writeClaudeSubagentFixture();
+  writeClaudeFilesFixture();
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeClaudeBasicFixture, makeClaudeSubagentFixture } from '../../../tools/make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture } from '../../../tools/make-fixture.ts';
 import { detectClaude, parseClaude } from '../src/index.ts';
 
 const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -100,4 +100,38 @@ test('invalid metadata is ignored without replacing the last valid values', asyn
   assert.equal(session.title, 'Original');
   assert.deepEqual(session.cost, { usd: 0.4, estimated: false });
   assert.deepEqual(session.warnings, []);
+});
+
+test('Claude files fixture maps only proven successful file operations', async () => {
+  const { sessionJsonl, expectedJson } = makeClaudeFilesFixture();
+  const expected = JSON.parse(expectedJson);
+  const session = await parseClaude(sessionJsonl);
+  assert.equal(session.id, expected.overview.id);
+  assert.deepEqual(session.steps.map(step => step.kind), expected.stepKinds);
+  assert.deepEqual(session.steps.filter(step => step.kind === 'tool').map(step => step.files ?? []), expected.files);
+  assert.deepEqual(session.usage, expected.overview.usage);
+  assert.deepEqual(session.warnings, []);
+});
+
+test('file evidence follows result order and ignores unpaired or malformed calls', async () => {
+  const record = (value: unknown) => JSON.stringify(value);
+  const path = '/home/demo/project/src/ordered.ts';
+  const jsonl = [
+    { type: 'assistant', message: { content: [
+      { type: 'tool_use', id: 'later', name: 'Write', input: { file_path: path } },
+      { type: 'tool_use', id: 'first', name: 'Read', input: { file_path: path } },
+      { type: 'tool_use', id: 'unpaired', name: 'Edit', input: { file_path: path } },
+      { type: 'tool_use', id: 'bad-path', name: 'Read', input: { file_path: '' } },
+    ] } },
+    { type: 'user', message: { content: [
+      { type: 'tool_result', tool_use_id: 'first', content: 'old content' },
+      { type: 'tool_result', tool_use_id: 'later', content: 'written' },
+      { type: 'tool_result', tool_use_id: 'bad-path', content: 'ok' },
+    ] } },
+  ].map(record).join('\n');
+  const session = await parseClaude(jsonl);
+  assert.deepEqual(session.steps.map(step => step.files ?? []), [
+    [{ path, op: 'edit' }], [{ path, op: 'read' }], [], [],
+  ]);
+  assert.deepEqual(session.warnings.map(warning => warning.kind), ['unpaired-tool-call']);
 });

@@ -66,6 +66,39 @@ function contentText(value: unknown): string {
   return '';
 }
 
+type FileState = 'present' | 'missing';
+
+function filePath(input: unknown): string | undefined {
+  const path = string(object(input)?.file_path);
+  return path?.trim() ? path : undefined;
+}
+
+function fileOperation(
+  step: Step,
+  output: string,
+  isError: boolean,
+  states: Map<string, FileState>,
+): void {
+  const name = step.tool?.name;
+  if (!name || !['Read', 'Edit', 'MultiEdit', 'Write'].includes(name)) return;
+  const path = filePath(step.tool?.input);
+  if (!path) return;
+
+  if (isError) {
+    // A failed read is evidence of absence only when its result says so explicitly.
+    if (name === 'Read' && /\b(?:ENOENT|file does not exist|no such file)\b/i.test(output)) {
+      states.set(path, 'missing');
+    }
+    return;
+  }
+
+  if (name === 'Read') step.files = [{ path, op: 'read' }];
+  else if (name === 'Edit' || name === 'MultiEdit') step.files = [{ path, op: 'edit' }];
+  else if (states.get(path) === 'present') step.files = [{ path, op: 'edit' }];
+  else if (states.get(path) === 'missing') step.files = [{ path, op: 'create' }];
+  states.set(path, 'present');
+}
+
 export function detectClaude(firstLines: string | Iterable<string>): boolean {
   const lines = typeof firstLines === 'string' ? firstLines.split(/\r?\n/) : firstLines;
   for (const line of lines) {
@@ -86,6 +119,7 @@ export async function parseClaude(lines: Lines): Promise<Session> {
     steps: [], usage: emptyUsage(), links: [], warnings: [],
   };
   const calls = new Map<string, { step: Step; line: number }>();
+  const fileStates = new Map<string, FileState>();
   const requests = new Map<string, { usage: Usage; step?: Step }>();
   const timestamps: string[] = [];
   let lineNumber = 0;
@@ -156,6 +190,7 @@ export async function parseClaude(lines: Lines): Promise<Session> {
               if (!call?.step.tool) break;
               call.step.tool.output = contentText(block.content);
               call.step.tool.isError = block.is_error === true;
+              fileOperation(call.step, call.step.tool.output, call.step.tool.isError, fileStates);
               call.step.raw.push(lineNumber);
               const duration = Date.parse(at) - Date.parse(call.step.at);
               if (Number.isFinite(duration) && duration >= 0) call.step.durationMs = duration;
