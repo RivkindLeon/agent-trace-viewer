@@ -102,6 +102,45 @@ the transcript explicitly shows that the path was missing before the write. If n
 omit the file operation rather than infer from the tool name. Ignore failed file-tool calls. Use synthetic
 records only in fixtures.
 
+### Codex record mapping
+
+Codex rollout JSONL stores records as `{ type, payload, timestamp }`. Apply these mappings in source-line order:
+
+- `session_meta` supplies the session id and start time when present. `turn_context.model` updates the model
+  for subsequent response items; it does not itself create a step.
+- `response_item.message` creates a `user` step for role `user`, or an `assistant` step for role `assistant`.
+  Extract `input_text` and `output_text` content blocks in their existing order and join their text with `\n`.
+  Ignore non-text content blocks. An empty text result does not create a step.
+- `response_item.reasoning` creates a `thinking` step. Join text from `summary[*].text` when a non-empty
+  summary exists; otherwise join `content[*].text`. Never include encrypted reasoning content.
+- `response_item.function_call` creates a pending `tool` step keyed by `call_id`, with `name` as the tool
+  name and `arguments` parsed as JSON when valid (otherwise preserve the string as input).
+  `function_call_output` pairs by `call_id`; its `output` becomes the tool output.
+- `response_item.custom_tool_call` and `custom_tool_call_output` follow the same pairing rule using `call_id`,
+  with `name` and `input` on the call and `output` on the result.
+- For a paired tool output, set `isError` only when a JSON object in the output contains explicit structured
+  failure evidence (`is_error: true`, `success: false`, or `status: "failed"`). Do not infer failure from words
+  such as “error” in plain output text. An output without a matching call is ignored and adds
+  `unpaired-tool-call` at its line.
+- `response_item.web_search_call` is a self-contained tool record, not a call/output pair. Create a `tool`
+  step named `web_search`, use `action` as its input, and serialize `{ status }` as its output string when
+  status is present. A `completed` status is complete without a separate output record; `in_progress`,
+  `incomplete`, `failed`, or missing status leaves the step without output and adds `unpaired-tool-call` at the
+  record line. `failed` sets `isError: true`.
+- `event_msg.agent_message` is a presentation projection of assistant text, not an additional assistant step.
+  Use `response_item.message` as the canonical source and ignore `agent_message` to avoid duplicate text.
+- `event_msg.turn_aborted` does not create a step or a warning; the normalized model has no turn-outcome field.
+  Any tool call lacking an output remains an unpaired call and receives the generic warning above.
+- `event_msg.token_count.info.total_token_usage` is a cumulative session snapshot. The latest valid snapshot
+  owns `Session.usage`; never sum cumulative snapshots. `last_token_usage` is the latest response increment,
+  attached to the last non-user step emitted since the preceding token-count snapshot. If the cumulative
+  snapshot has not changed, ignore the repeated `last_token_usage` (Codex may rebroadcast it with rate-limit
+  updates). Map `input_tokens` → `input`, `output_tokens` → `output`, `cached_input_tokens` → `cacheRead`,
+  `cache_write_input_tokens` → `cacheWrite`, and `reasoning_output_tokens` → `reasoning`. Reasoning is a subset
+  of output and is not added to it. Missing optional counters are zero.
+
+Use only synthetic values and fixture records for tests; never commit a real Codex rollout.
+
 ## Analyses (`core/analyze/*`)
 
 Pure functions `Session → Finding[]`, each with thresholds in one config object and unit tests:
