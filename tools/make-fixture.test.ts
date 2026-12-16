@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -74,3 +74,18 @@ test('claude-broken is reproducible and has an unterminated final line', () => {
   assert.equal(fixture.sessionJsonl.endsWith('\n'), false);
   assert.deepEqual(checkFixtures(resolve('fixtures')), []);
 });
+
+for (const [name, makeFixture] of [
+  ['codex-basic', makeCodexBasicFixture], ['codex-aborted', makeCodexAbortedFixture],
+] as const) {
+  test(`${name} is reproducible and uses Codex rollout records`, () => {
+    const fixture = makeFixture();
+    const directory = resolve('fixtures', name);
+    assert.equal(readFileSync(resolve(directory, 'session.jsonl'), 'utf8'), fixture.sessionJsonl);
+    assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
+    const records = fixture.sessionJsonl.trimEnd().split('\n').map(line => JSON.parse(line));
+    assert.equal(records[0].type, 'session_meta');
+    assert.ok(records.every(record => record.timestamp && record.payload));
+    assert.deepEqual(checkFixtures(resolve('fixtures')), []);
+  });
+}

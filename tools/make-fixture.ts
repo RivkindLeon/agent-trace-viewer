@@ -274,9 +274,99 @@ export function writeClaudeBrokenFixture(root = resolve('fixtures')): void {
   writeFileSync(resolve(directory, 'expected.json'), expectedJson);
 }
 
+function codexRecord(type: string, second: number, payload: unknown) {
+  return { type, payload, timestamp: at(second) };
+}
+
+export function makeCodexBasicFixture(): { sessionJsonl: string; expectedJson: string } {
+  const records = [
+    codexRecord('session_meta', 0, { id: 'synthetic-codex-basic', timestamp: at(0), cwd }),
+    codexRecord('turn_context', 0, { model: 'codex-synthetic-model' }),
+    codexRecord('response_item', 1, { type: 'message', role: 'user', content: [
+      { type: 'input_text', text: 'Inspect the invented project.' }, { type: 'input_image', image_url: 'synthetic-image' },
+    ] }),
+    codexRecord('response_item', 2, { type: 'reasoning', summary: [{ text: 'Inspect the source.' }],
+      content: [{ text: 'Fallback text that must not appear.' }], encrypted_content: 'synthetic-ciphertext' }),
+    codexRecord('response_item', 3, { type: 'function_call', name: 'shell_command', call_id: 'call-basic-1',
+      arguments: '{"command":"ls src"}' }),
+    codexRecord('response_item', 4, { type: 'function_call_output', call_id: 'call-basic-1', output: 'index.ts' }),
+    codexRecord('event_msg', 4, { type: 'token_count', info: {
+      total_token_usage: { input_tokens: 100, output_tokens: 20, cached_input_tokens: 40, reasoning_output_tokens: 8 },
+      last_token_usage: { input_tokens: 100, output_tokens: 20, cached_input_tokens: 40, reasoning_output_tokens: 8 },
+    } }),
+    codexRecord('event_msg', 4, { type: 'token_count', info: {
+      total_token_usage: { input_tokens: 100, output_tokens: 20, cached_input_tokens: 40, reasoning_output_tokens: 8 },
+      last_token_usage: { input_tokens: 100, output_tokens: 20, cached_input_tokens: 40, reasoning_output_tokens: 8 },
+    } }),
+    codexRecord('response_item', 5, { type: 'custom_tool_call', name: 'synthetic_lookup', call_id: 'call-basic-2',
+      input: { key: 'demo' } }),
+    codexRecord('response_item', 6, { type: 'custom_tool_call_output', call_id: 'call-basic-2', output: '{"success":true}' }),
+    codexRecord('response_item', 7, { type: 'web_search_call', action: { query: 'invented example' }, status: 'completed' }),
+    codexRecord('response_item', 8, { type: 'message', role: 'assistant', content: [
+      { type: 'output_text', text: 'The project has one file.' },
+      { type: 'output_text', text: 'It is synthetic.' },
+    ] }),
+    codexRecord('event_msg', 8, { type: 'agent_message', message: 'The project has one file. It is synthetic.' }),
+    codexRecord('event_msg', 9, { type: 'token_count', info: {
+      total_token_usage: { input_tokens: 180, output_tokens: 45, cached_input_tokens: 70, cache_write_input_tokens: 5,
+        reasoning_output_tokens: 12 },
+      last_token_usage: { input_tokens: 80, output_tokens: 25, cached_input_tokens: 30, cache_write_input_tokens: 5,
+        reasoning_output_tokens: 4 },
+    } }),
+  ];
+  const expected = {
+    overview: { source: 'codex', id: 'synthetic-codex-basic', startedAt: at(0), endedAt: at(9),
+      durationMs: 9000, models: ['codex-synthetic-model'], turns: 1, toolCalls: 3,
+      usage: { input: 180, output: 45, cacheRead: 70, cacheWrite: 5, reasoning: 12 } },
+    stepKinds: ['user', 'thinking', 'tool', 'tool', 'tool', 'assistant'],
+    findings: [],
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
+export function makeCodexAbortedFixture(): { sessionJsonl: string; expectedJson: string } {
+  const records = [
+    codexRecord('session_meta', 0, { id: 'synthetic-codex-aborted', timestamp: at(0), cwd }),
+    codexRecord('turn_context', 1, { model: 'codex-synthetic-model' }),
+    codexRecord('response_item', 2, { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'Try the task.' }] }),
+    codexRecord('response_item', 3, { type: 'reasoning', summary: [], content: [{ text: 'Try a command.' }] }),
+    codexRecord('response_item', 4, { type: 'function_call', name: 'shell_command', call_id: 'call-abort-1',
+      arguments: 'not valid json' }),
+    codexRecord('response_item', 5, { type: 'web_search_call', action: { query: 'invented query' }, status: 'failed' }),
+    codexRecord('event_msg', 6, { type: 'turn_aborted' }),
+    codexRecord('event_msg', 7, { type: 'token_count', info: {
+      total_token_usage: { input_tokens: 10, output_tokens: 3 },
+      last_token_usage: { input_tokens: 10, output_tokens: 3 },
+    } }),
+  ];
+  const expected = {
+    overview: { source: 'codex', id: 'synthetic-codex-aborted', startedAt: at(0), endedAt: at(7),
+      durationMs: 7000, models: ['codex-synthetic-model'], turns: 1, toolCalls: 2,
+      usage: { input: 10, output: 3, cacheRead: 0, cacheWrite: 0 } },
+    stepKinds: ['user', 'thinking', 'tool', 'tool'],
+    warnings: [{ kind: 'unpaired-tool-call', line: 5 }, { kind: 'unpaired-tool-call', line: 6 }],
+    findings: [],
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
+export function writeCodexFixtures(root = resolve('fixtures')): void {
+  for (const [name, fixture] of [
+    ['codex-basic', makeCodexBasicFixture()], ['codex-aborted', makeCodexAbortedFixture()],
+  ] as const) {
+    const directory = resolve(root, name);
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(resolve(directory, 'session.jsonl'), fixture.sessionJsonl);
+    writeFileSync(resolve(directory, 'expected.json'), fixture.expectedJson);
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeClaudeBasicFixture();
   writeClaudeSubagentFixture();
   writeClaudeFilesFixture();
   writeClaudeBrokenFixture();
+  writeCodexFixtures();
 }

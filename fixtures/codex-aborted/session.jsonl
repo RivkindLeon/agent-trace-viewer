@@ -1,0 +1,8 @@
+{"type":"session_meta","payload":{"id":"synthetic-codex-aborted","timestamp":"2026-01-01T00:00:00.000Z","cwd":"/home/demo/project"},"timestamp":"2026-01-01T00:00:00.000Z"}
+{"type":"turn_context","payload":{"model":"codex-synthetic-model"},"timestamp":"2026-01-01T00:00:01.000Z"}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Try the task."}]},"timestamp":"2026-01-01T00:00:02.000Z"}
+{"type":"response_item","payload":{"type":"reasoning","summary":[],"content":[{"text":"Try a command."}]},"timestamp":"2026-01-01T00:00:03.000Z"}
+{"type":"response_item","payload":{"type":"function_call","name":"shell_command","call_id":"call-abort-1","arguments":"not valid json"},"timestamp":"2026-01-01T00:00:04.000Z"}
+{"type":"response_item","payload":{"type":"web_search_call","action":{"query":"invented query"},"status":"failed"},"timestamp":"2026-01-01T00:00:05.000Z"}
+{"type":"event_msg","payload":{"type":"turn_aborted"},"timestamp":"2026-01-01T00:00:06.000Z"}
+{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":10,"output_tokens":3},"last_token_usage":{"input_tokens":10,"output_tokens":3}}},"timestamp":"2026-01-01T00:00:07.000Z"}
