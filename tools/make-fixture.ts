@@ -352,9 +352,49 @@ export function makeCodexAbortedFixture(): { sessionJsonl: string; expectedJson:
     expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
 }
 
+export function makeCodexPatchFixture(): { sessionJsonl: string; expectedJson: string } {
+  const patch = `*** Begin Patch\n*** Update File: src/existing.ts\n@@\n-old\n+new\n*** Add File: src/new.ts\n+export const answer = 42;\n*** Delete File: src/old.ts\n*** End Patch`;
+  const records = [
+    codexRecord('session_meta', 0, { id: 'synthetic-codex-patch', timestamp: at(0), cwd }),
+    codexRecord('turn_context', 0, { model: 'codex-synthetic-model' }),
+    codexRecord('response_item', 1, { type: 'message', role: 'user',
+      content: [{ type: 'input_text', text: 'Change the invented files.' }] }),
+    codexRecord('response_item', 2, { type: 'function_call', name: 'apply_patch', call_id: 'patch-1',
+      arguments: JSON.stringify({ patch }) }),
+    codexRecord('response_item', 3, { type: 'function_call_output', call_id: 'patch-1',
+      output: 'Success. Updated the following files:\nM src/existing.ts\nA src/new.ts\nD src/old.ts' }),
+    codexRecord('response_item', 4, { type: 'custom_tool_call', name: 'apply_patch', call_id: 'patch-2',
+      input: '*** Begin Patch\n*** Update File: src/new.ts\n@@\n-old\n+new\n*** End Patch' }),
+    codexRecord('response_item', 5, { type: 'custom_tool_call_output', call_id: 'patch-2',
+      output: 'Success. Updated the following files:\nM src/new.ts' }),
+    codexRecord('response_item', 6, { type: 'function_call', name: 'apply_patch', call_id: 'patch-failed',
+      arguments: JSON.stringify({ patch: '*** Begin Patch\n*** Delete File: src/keep.ts\n*** End Patch' }) }),
+    codexRecord('response_item', 7, { type: 'function_call_output', call_id: 'patch-failed',
+      output: '{"success":false}' }),
+    codexRecord('response_item', 8, { type: 'message', role: 'assistant',
+      content: [{ type: 'output_text', text: 'The synthetic patch is complete.' }] }),
+  ];
+  const expected = {
+    overview: { source: 'codex', id: 'synthetic-codex-patch', startedAt: at(0), endedAt: at(8),
+      durationMs: 8000, models: ['codex-synthetic-model'], turns: 1, toolCalls: 3,
+      usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } },
+    stepKinds: ['user', 'tool', 'tool', 'tool', 'assistant'],
+    files: [
+      [{ path: 'src/existing.ts', op: 'edit' }, { path: 'src/new.ts', op: 'create' },
+        { path: 'src/old.ts', op: 'delete' }],
+      [{ path: 'src/new.ts', op: 'edit' }],
+      [],
+    ],
+    findings: [],
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
 export function writeCodexFixtures(root = resolve('fixtures')): void {
   for (const [name, fixture] of [
     ['codex-basic', makeCodexBasicFixture()], ['codex-aborted', makeCodexAbortedFixture()],
+    ['codex-patch', makeCodexPatchFixture()],
   ] as const) {
     const directory = resolve(root, name);
     mkdirSync(directory, { recursive: true });

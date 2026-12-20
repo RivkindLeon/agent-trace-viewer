@@ -50,6 +50,36 @@ function structuredFailure(output: string): boolean {
   } catch { return false; }
 }
 
+function patchFiles(input: unknown): Step['files'] {
+  const patch = typeof input === 'string' ? input : string(object(input)?.patch);
+  if (!patch) return [];
+  const lines = patch.trimEnd().split(/\r?\n/);
+  if (lines[0] !== '*** Begin Patch' || lines.at(-1) !== '*** End Patch') return [];
+  const files: NonNullable<Step['files']> = [];
+  for (const line of lines) {
+    if (line.startsWith('*** Move to:')) {
+      // A move does not fit a single edit operation on the original path.
+      if (files.at(-1)?.op === 'edit') files.pop();
+      continue;
+    }
+    const directive = /^\*\*\* (Add|Update|Delete) File: (.+)$/.exec(line);
+    if (!directive) continue;
+    const path = directive[2]!.trim();
+    if (!path) continue;
+    files.push({ path, op: directive[1] === 'Add' ? 'create' : directive[1] === 'Delete' ? 'delete' : 'edit' });
+  }
+  return files;
+}
+
+function applyPatchFiles(step: Step): void {
+  if (step.tool?.name !== 'apply_patch' || step.tool.isError) return;
+  const output = step.tool.output;
+  // A paired result alone does not establish that the patch was applied.
+  if (!output || !/^Success\./.test(output)) return;
+  const files = patchFiles(step.tool.input);
+  if (files?.length) step.files = files;
+}
+
 function linesOf(lines: Lines): AsyncIterable<{ text: string; terminated: boolean }> {
   if (typeof lines === 'string') return (async function* () {
     const terminated = /\r?\n$/.test(lines);
@@ -157,6 +187,7 @@ export async function parseCodex(lines: Lines): Promise<Session> {
         const output = outputText(payload.output);
         call.step.tool.output = output;
         call.step.tool.isError = structuredFailure(output);
+        applyPatchFiles(call.step);
         call.step.raw.push(lineNumber);
         const duration = Date.parse(at) - Date.parse(call.step.at);
         if (Number.isFinite(duration) && duration >= 0) call.step.durationMs = duration;

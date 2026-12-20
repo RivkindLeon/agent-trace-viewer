@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -77,6 +77,7 @@ test('claude-broken is reproducible and has an unterminated final line', () => {
 
 for (const [name, makeFixture] of [
   ['codex-basic', makeCodexBasicFixture], ['codex-aborted', makeCodexAbortedFixture],
+  ['codex-patch', makeCodexPatchFixture],
 ] as const) {
   test(`${name} is reproducible and uses Codex rollout records`, () => {
     const fixture = makeFixture();
