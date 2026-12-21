@@ -79,6 +79,22 @@ One module per source: `detect(firstLines): boolean` and `parse(lines): Session`
   (`token_count`, `agent_message`, `turn_aborted`).
 - **OpenClaw:** to be specified from a captured sample (PROGRESS M2.4).
 
+### Claude Code metadata mapping
+
+For M1.4, use these observed metadata fields and deterministic mappings (records are processed in transcript order):
+
+- `pr-link.prUrl` is a PR URL. Append `{ kind: 'pr', url: prUrl }` to `Session.links` when it is a valid URL;
+  deduplicate by exact URL while preserving first-seen order.
+- `custom-title.customTitle` is a session title. The last non-empty value wins; ignore missing or empty values.
+- `cost-state.totalCostUSD` is a cumulative session total in USD, not a per-record increment. The last valid
+  `cost-state` record wins; never sum multiple records. Set `estimated: false` when
+  `hasUnknownModelCost` is false or absent, and `estimated: true` when it is true because the reported total
+  may omit unpriced model usage. If there is no valid explicit total, use the price-table estimate above.
+
+Use invented values for fixtures. For example, a fixture may contain a `pr-link` with `prUrl` set to
+`https://github.com/example/demo/pull/12`, a `custom-title` with `customTitle` set to `Example session`,
+and a `cost-state` with `totalCostUSD` set to `0.25` and `hasUnknownModelCost` set to `false`.
+
 ## Analyses (`core/analyze/*`)
 
 Pure functions `Session → Finding[]`, each with thresholds in one config object and unit tests:
