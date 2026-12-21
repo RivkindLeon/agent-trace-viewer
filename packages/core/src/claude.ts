@@ -11,6 +11,13 @@ const object = (value: unknown): RecordValue | undefined =>
 const string = (value: unknown): string | undefined => typeof value === 'string' ? value : undefined;
 const number = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+const validCost = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+const validUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try { return ['http:', 'https:'].includes(new URL(value).protocol); }
+  catch { return false; }
+};
 const blocks = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 
 function lineIterator(lines: Lines): AsyncIterable<string> {
@@ -173,6 +180,18 @@ export async function parseClaude(lines: Lines): Promise<Session> {
           if (first) first.usage = usage;
           if (requestId) requests.set(requestId, { usage, step: first });
         }
+      }
+    } else if (type === 'pr-link') {
+      const url = record.prUrl;
+      if (validUrl(url) && !session.links.some(link => link.url === url)) {
+        session.links.push({ kind: 'pr', url });
+      }
+    } else if (type === 'custom-title') {
+      const title = string(record.customTitle);
+      if (title?.trim()) session.title = title;
+    } else if (type === 'cost-state') {
+      if (validCost(record.totalCostUSD)) {
+        session.cost = { usd: record.totalCostUSD, estimated: record.hasUnknownModelCost === true };
       }
     } else if (type === 'system') {
       step('system', { text: contentText(record.content) });
