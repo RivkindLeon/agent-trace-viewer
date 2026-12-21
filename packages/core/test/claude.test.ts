@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeClaudeBasicFixture } from '../../../tools/make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeSubagentFixture } from '../../../tools/make-fixture.ts';
 import { detectClaude, parseClaude } from '../src/index.ts';
 
 const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -62,4 +62,42 @@ test('repeated records for one assistant request count its latest usage once', a
   const session = await parseClaude(`${record('a', 2)}\n${record('b', 3)}\n`);
   assert.deepEqual(session.usage, { input: 10, output: 3, cacheRead: 5, cacheWrite: 0 });
   assert.deepEqual(session.steps.map(step => step.usage?.output), [3, undefined]);
+});
+
+test('Claude subagent fixture maps lanes and session metadata', async () => {
+  const { sessionJsonl, expectedJson } = makeClaudeSubagentFixture();
+  const expected = JSON.parse(expectedJson);
+  const session = await parseClaude(sessionJsonl);
+  assert.equal(session.title, expected.overview.title);
+  assert.deepEqual(session.links, expected.overview.links);
+  assert.deepEqual(session.cost, expected.overview.cost);
+  assert.deepEqual(session.usage, expected.overview.usage);
+  assert.deepEqual(session.steps.map(step => step.kind), expected.stepKinds);
+  assert.deepEqual(session.steps.map(step => step.lane), expected.lanes);
+  assert.equal(session.steps[1]?.durationMs, 1000);
+  assert.deepEqual(session.steps[1]?.raw, [4, 5]);
+  assert.deepEqual(session.warnings, []);
+});
+
+test('invalid metadata is ignored without replacing the last valid values', async () => {
+  const records = [
+    { type: 'pr-link', prUrl: 'not a URL' },
+    { type: 'pr-link', prUrl: 'https://github.com/example/demo/pull/12' },
+    { type: 'pr-link', prUrl: 'https://github.com/example/demo/pull/13' },
+    { type: 'pr-link', prUrl: 'https://github.com/example/demo/pull/12' },
+    { type: 'custom-title', customTitle: 'Original' },
+    { type: 'custom-title', customTitle: '  ' },
+    { type: 'custom-title' },
+    { type: 'cost-state', totalCostUSD: 0.4 },
+    { type: 'cost-state', totalCostUSD: -1 },
+    { type: 'cost-state', totalCostUSD: '1' },
+  ];
+  const session = await parseClaude(records.map(record => JSON.stringify(record)).join('\n'));
+  assert.deepEqual(session.links, [
+    { kind: 'pr', url: 'https://github.com/example/demo/pull/12' },
+    { kind: 'pr', url: 'https://github.com/example/demo/pull/13' },
+  ]);
+  assert.equal(session.title, 'Original');
+  assert.deepEqual(session.cost, { usd: 0.4, estimated: false });
+  assert.deepEqual(session.warnings, []);
 });

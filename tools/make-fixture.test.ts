@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeSubagentFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -42,4 +42,16 @@ test('claude-basic has a prompt, thinking, three paired tool calls, and an answe
   }, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }));
   assert.deepEqual(expected.stepKinds, ['user', 'thinking', 'tool', 'tool', 'tool', 'assistant']);
   assert.deepEqual(expected.findings, []);
+});
+
+test('claude-subagent is reproducible and contains synthetic sidechain metadata', () => {
+  const fixture = makeClaudeSubagentFixture();
+  const directory = resolve('fixtures/claude-subagent');
+  assert.equal(readFileSync(resolve(directory, 'session.jsonl'), 'utf8'), fixture.sessionJsonl);
+  assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
+  const records = fixture.sessionJsonl.trimEnd().split('\n').map(line => JSON.parse(line));
+  assert.equal(records.filter(record => record.isSidechain === true).length, 3);
+  assert.deepEqual(records.filter(record => record.type === 'cost-state').map(record => record.totalCostUSD), [0.1, 0.25]);
+  assert.equal(records.filter(record => record.type === 'pr-link').length, 2);
+  assert.deepEqual(checkFixtures(resolve('fixtures')), []);
 });

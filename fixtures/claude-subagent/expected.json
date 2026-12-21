@@ -1,0 +1,42 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "title": "Example session",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:07.000Z",
+    "durationMs": 7000,
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 1,
+    "usage": {
+      "input": 70,
+      "output": 22,
+      "cacheRead": 15,
+      "cacheWrite": 0
+    },
+    "cost": {
+      "usd": 0.25,
+      "estimated": true
+    },
+    "links": [
+      {
+        "kind": "pr",
+        "url": "https://github.com/example/demo/pull/12"
+      }
+    ]
+  },
+  "stepKinds": [
+    "user",
+    "tool",
+    "assistant"
+  ],
+  "lanes": [
+    "main",
+    "subagent:synthetic-researcher",
+    "subagent:synthetic-researcher"
+  ],
+  "findings": []
+}

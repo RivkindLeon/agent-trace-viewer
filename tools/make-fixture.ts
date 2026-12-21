@@ -108,6 +108,47 @@ export function makeClaudeBasicFixture(): { sessionJsonl: string; expectedJson: 
   };
 }
 
+export function makeClaudeSubagentFixture(): { sessionJsonl: string; expectedJson: string } {
+  const subagent = { isSidechain: true, agentId: 'synthetic-researcher' };
+  const records = [
+    { ...envelope('user', 0, 'sub-event-1', null),
+      message: { role: 'user', content: 'Inspect the synthetic project.' } },
+    { type: 'custom-title', sessionId, timestamp: at(1), customTitle: 'First title' },
+    { type: 'pr-link', sessionId, timestamp: at(1), prUrl: 'https://github.com/example/demo/pull/12' },
+    { ...assistant(2, 'sub-event-2', 'sub-event-1', [
+      { type: 'tool_use', id: 'toolu_subagent_1', name: 'Read', input: { file_path: `${cwd}/src/index.ts` } },
+    ], { input_tokens: 40, output_tokens: 10, cache_creation_input_tokens: 0, cache_read_input_tokens: 5 }),
+      ...subagent },
+    { ...result(3, 'sub-event-3', 'sub-event-2', 'toolu_subagent_1', 'export const answer = 42;'),
+      ...subagent },
+    { ...assistant(4, 'sub-event-4', 'sub-event-3', [
+      { type: 'text', text: 'The synthetic project exports an answer.' },
+    ], { input_tokens: 30, output_tokens: 12, cache_creation_input_tokens: 0, cache_read_input_tokens: 10 }),
+      ...subagent },
+    { type: 'cost-state', sessionId, timestamp: at(5), totalCostUSD: 0.1, hasUnknownModelCost: false },
+    { type: 'custom-title', sessionId, timestamp: at(6), customTitle: 'Example session' },
+    { type: 'pr-link', sessionId, timestamp: at(6), prUrl: 'https://github.com/example/demo/pull/12' },
+    { type: 'cost-state', sessionId, timestamp: at(7), totalCostUSD: 0.25, hasUnknownModelCost: true },
+  ];
+  const expected = {
+    overview: {
+      source: 'claude-code', id: sessionId, title: 'Example session',
+      startedAt: at(0), endedAt: at(7), durationMs: 7000,
+      models: [model], turns: 1, toolCalls: 1,
+      usage: { input: 70, output: 22, cacheRead: 15, cacheWrite: 0 },
+      cost: { usd: 0.25, estimated: true },
+      links: [{ kind: 'pr', url: 'https://github.com/example/demo/pull/12' }],
+    },
+    stepKinds: ['user', 'tool', 'assistant'],
+    lanes: ['main', 'subagent:synthetic-researcher', 'subagent:synthetic-researcher'],
+    findings: [],
+  };
+  return {
+    sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n`,
+  };
+}
+
 export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   const directory = resolve(root, 'claude-basic');
   const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -116,6 +157,15 @@ export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   writeFileSync(resolve(directory, 'expected.json'), expectedJson);
 }
 
+export function writeClaudeSubagentFixture(root = resolve('fixtures')): void {
+  const directory = resolve(root, 'claude-subagent');
+  const { sessionJsonl, expectedJson } = makeClaudeSubagentFixture();
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(resolve(directory, 'session.jsonl'), sessionJsonl);
+  writeFileSync(resolve(directory, 'expected.json'), expectedJson);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeClaudeBasicFixture();
+  writeClaudeSubagentFixture();
 }
