@@ -1,0 +1,79 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:23.000Z",
+    "durationMs": 23000,
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 11,
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    }
+  },
+  "stepKinds": [
+    "user",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "tool",
+    "assistant"
+  ],
+  "files": [
+    [
+      {
+        "path": "/home/demo/project/src/index.ts",
+        "op": "read"
+      }
+    ],
+    [
+      {
+        "path": "/home/demo/project/src/index.ts",
+        "op": "edit"
+      }
+    ],
+    [
+      {
+        "path": "/home/demo/project/src/index.ts",
+        "op": "edit"
+      }
+    ],
+    [
+      {
+        "path": "/home/demo/project/src/index.ts",
+        "op": "edit"
+      }
+    ],
+    [],
+    [
+      {
+        "path": "/home/demo/project/src/new.ts",
+        "op": "create"
+      }
+    ],
+    [
+      {
+        "path": "/home/demo/project/src/new.ts",
+        "op": "edit"
+      }
+    ],
+    [],
+    [],
+    [],
+    []
+  ],
+  "findings": []
+}
