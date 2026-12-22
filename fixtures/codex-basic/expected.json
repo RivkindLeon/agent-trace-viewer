@@ -1,0 +1,30 @@
+{
+  "overview": {
+    "source": "codex",
+    "id": "synthetic-codex-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:09.000Z",
+    "durationMs": 9000,
+    "models": [
+      "codex-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 3,
+    "usage": {
+      "input": 180,
+      "output": 45,
+      "cacheRead": 70,
+      "cacheWrite": 5,
+      "reasoning": 12
+    }
+  },
+  "stepKinds": [
+    "user",
+    "thinking",
+    "tool",
+    "tool",
+    "tool",
+    "assistant"
+  ],
+  "findings": []
+}
