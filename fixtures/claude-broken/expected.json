@@ -1,0 +1,44 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:03.000Z",
+    "durationMs": 3000,
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 1,
+    "usage": {
+      "input": 10,
+      "output": 2,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    }
+  },
+  "stepKinds": [
+    "user",
+    "other",
+    "tool"
+  ],
+  "warnings": [
+    {
+      "kind": "invalid-json",
+      "line": 2
+    },
+    {
+      "kind": "unknown-record",
+      "line": 3
+    },
+    {
+      "kind": "unpaired-tool-call",
+      "line": 4
+    },
+    {
+      "kind": "truncated-line",
+      "line": 5
+    }
+  ],
+  "findings": []
+}
