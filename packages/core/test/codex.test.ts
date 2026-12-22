@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeCodexAbortedFixture, makeCodexBasicFixture } from '../../../tools/make-fixture.ts';
+import { makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture } from '../../../tools/make-fixture.ts';
 import { detectCodex, parseCodex } from '../src/index.ts';
 
 test('Codex basic fixture maps canonical steps, paired tools, and cumulative usage', async () => {
@@ -38,6 +38,42 @@ test('Codex aborted fixture preserves pending calls and failed web search withou
   assert.equal(session.steps[3]?.tool?.isError, true);
   assert.equal(session.steps[3]?.tool?.output, undefined);
   assert.deepEqual(session.usage, expected.overview.usage);
+});
+
+test('Codex patch fixture maps successful add, update, and delete directives only', async () => {
+  const { sessionJsonl, expectedJson } = makeCodexPatchFixture();
+  const expected = JSON.parse(expectedJson);
+  const session = await parseCodex(sessionJsonl);
+  assert.deepEqual(session.steps.map(step => step.kind), expected.stepKinds);
+  assert.deepEqual(session.steps.filter(step => step.kind === 'tool').map(step => step.files ?? []), expected.files);
+  assert.deepEqual(session.warnings, []);
+  assert.equal(session.steps[3]?.tool?.isError, true);
+});
+
+test('Codex does not infer files from unpaired, ambiguous, or failed patches', async () => {
+  const row = (second: number, payload: unknown) => JSON.stringify({
+    type: 'response_item', timestamp: `2026-01-01T00:00:${String(second).padStart(2, '0')}Z`, payload,
+  });
+  const patch = '*** Begin Patch\n*** Add File: src/demo.ts\n+demo\n*** End Patch';
+  const rows = [
+    row(0, { type: 'function_call', name: 'apply_patch', call_id: 'pending', arguments: JSON.stringify({ patch }) }),
+    row(1, { type: 'function_call', name: 'apply_patch', call_id: 'ambiguous', arguments: JSON.stringify({ patch }) }),
+    row(2, { type: 'function_call_output', call_id: 'ambiguous', output: 'No confirmation available' }),
+    row(3, { type: 'function_call', name: 'apply_patch', call_id: 'malformed', arguments: JSON.stringify({ patch: '*** Add File: src/demo.ts' }) }),
+    row(4, { type: 'function_call_output', call_id: 'malformed', output: 'Success.' }),
+    row(5, { type: 'function_call', name: 'apply_patch', call_id: 'failed', arguments: JSON.stringify({ patch }) }),
+    row(6, { type: 'function_call_output', call_id: 'failed', output: '{"status":"failed"}' }),
+    row(7, { type: 'function_call', name: 'shell_command', call_id: 'shell', arguments: JSON.stringify({ command: 'cat src/demo.ts' }) }),
+    row(8, { type: 'function_call_output', call_id: 'shell', output: 'Success.' }),
+    row(9, { type: 'function_call', name: 'apply_patch', call_id: 'move', arguments: JSON.stringify({
+      patch: '*** Begin Patch\n*** Update File: src/old.ts\n*** Move to: src/new.ts\n@@\n-old\n+new\n*** End Patch',
+    }) }),
+    row(10, { type: 'function_call_output', call_id: 'move', output: 'Success.' }),
+  ];
+  const session = await parseCodex(rows.join('\n'));
+  assert.deepEqual(session.steps.map(step => step.files), [undefined, undefined, undefined, undefined, undefined, undefined]);
+  assert.deepEqual(session.warnings.map(({ kind, line }) => ({ kind, line })),
+    [{ kind: 'unpaired-tool-call', line: 1 }]);
 });
 
 test('Codex pairs out-of-order results and detects only explicit structured failures', async () => {

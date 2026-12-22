@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
   makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture,
   makeClaudeSubagentFixture,
-  makeCodexAbortedFixture, makeCodexBasicFixture,
+  makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture,
 } from '../../../tools/make-fixture.ts';
 import { detectSource } from '../src/index.ts';
 
@@ -20,7 +20,7 @@ for (const [name, makeFixture] of [
   });
 }
 
-for (const makeFixture of [makeCodexBasicFixture, makeCodexAbortedFixture]) {
+for (const makeFixture of [makeCodexBasicFixture, makeCodexAbortedFixture, makeCodexPatchFixture]) {
   test('detects a synthetic Codex fixture', () => {
     assert.equal(detectSource(makeFixture().sessionJsonl), 'codex');
   });

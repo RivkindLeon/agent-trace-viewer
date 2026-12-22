@@ -1,0 +1,51 @@
+{
+  "overview": {
+    "source": "codex",
+    "id": "synthetic-codex-patch",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:08.000Z",
+    "durationMs": 8000,
+    "models": [
+      "codex-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 3,
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    }
+  },
+  "stepKinds": [
+    "user",
+    "tool",
+    "tool",
+    "tool",
+    "assistant"
+  ],
+  "files": [
+    [
+      {
+        "path": "src/existing.ts",
+        "op": "edit"
+      },
+      {
+        "path": "src/new.ts",
+        "op": "create"
+      },
+      {
+        "path": "src/old.ts",
+        "op": "delete"
+      }
+    ],
+    [
+      {
+        "path": "src/new.ts",
+        "op": "edit"
+      }
+    ],
+    []
+  ],
+  "findings": []
+}
