@@ -30,7 +30,7 @@ Done when: all Claude Code fixtures match `expected.json`; Claude runs the parse
 
 ## M2 — More sources
 
-- [ ] M2.1 Format detection (`core/detect.ts`) with tests on all fixtures
+- [x] M2.1 Format detection (`core/detect.ts`) with tests on all fixtures (PR #16)
 - [ ] M2.2 Codex parser (TDD record list); fixtures `codex-basic`, `codex-aborted`
 - [ ] M2.3 Codex file operations from `apply_patch`; fixture `codex-patch`
 - [ ] M2.4 Capture the OpenClaw session format from the server, write it into TDD, build a synthetic fixture (Claude)
