@@ -46,6 +46,14 @@ test('every synthetic fixture loads in the browser with expected overview and to
           const shown = await page.locator('.detail-card').nth(1).locator('.usage-row strong').last().innerText();
           assert.equal(shown, `${expected.cost.estimated ? '~' : ''}$${expected.cost.usd.toFixed(4)}`, name);
         }
+        const parsed = await parseSessionFile(resolve(directory, 'session.jsonl'));
+        await page.getByRole('tab', { name: 'Tokens & context' }).click();
+        await page.getByRole('tabpanel', { name: 'Tokens and context' }).waitFor();
+        const requests = parsed.steps.filter(step => step.usage).length;
+        assert.equal(await page.locator('.token-table tbody tr').count(), requests, `${name} token requests`);
+        assert.equal(await page.locator('.compaction-markers line').first().count(),
+          parsed.steps.some(step => step.kind === 'compaction') && requests > 0 ? 1 : 0, `${name} compaction markers`);
+        if (requests) assert.equal(await page.locator('.token-chart svg').count(), 2, `${name} charts`);
         await page.getByRole('tab', { name: 'Timeline' }).click();
         const lanes = page.locator('.lane-toggle');
         for (let index = 0, count = await lanes.count(); index < count; index++) {

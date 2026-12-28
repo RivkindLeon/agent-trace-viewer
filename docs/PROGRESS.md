@@ -60,7 +60,7 @@ Done when: Leon opens a real bad night of the `codex` agent and finds the stuck 
 
 ## M5 — Insights
 
-- [ ] M5.1 Tokens & context chart (SVG): input/cache/output per request, compaction markers
+- [x] M5.1 Tokens & context chart (SVG): input/cache/output per request, compaction markers ([PR #33](https://github.com/RivkindLeon/agent-trace-viewer/pull/33))
 - [ ] M5.2 Files view with links to steps
 - [ ] M5.3 Tools view: calls, failures, total/median duration
 - [ ] M5.4 Analyses `repeatedCommand`, `sameFailure` with fixtures `stuck-repeat`, `stuck-same-failure`

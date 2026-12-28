@@ -108,3 +108,19 @@ h3 { margin: 0 0 15px; font-size: 14px; letter-spacing: -.02em; }
 .inspector-file span { display: inline-block; min-width: 48px; color: #c7a6ff; text-transform: capitalize; font-weight: 720; }
 .inspector-footer { margin-top: 30px; padding-top: 15px; color: #7f8eab; border-top: 1px solid #ffffff1b; font-size: 11px; }
 @media (max-width: 560px) { .inspector { padding: 21px; border-left: 0; } }
+.tokens-section { margin-top: 28px; }
+.tokens-intro, .compaction-summary { color: #a7b3ca; font-size: 13px; line-height: 1.6; }
+.token-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 20px 0; color: #c5cee0; font-size: 12px; }
+.token-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.token-legend i { width: 11px; height: 11px; display: inline-block; border-radius: 2px; }
+.token-legend .compaction-key { width: 3px; height: 15px; background: #f1b6d9; }
+.token-chart { margin: 14px 0; padding: 20px; border: 1px solid #ffffff1a; border-radius: 13px; background: #171f33; }
+.token-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.token-table-wrap { max-width: 100%; margin-top: 25px; overflow-x: auto; }
+.token-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.token-table caption { color: #c7d1e5; text-align: left; font-weight: 700; padding: 0 0 12px; }
+.token-table th, .token-table td { border-bottom: 1px solid #ffffff18; padding: 10px 12px; text-align: right; }
+.token-table th:first-child, .token-table td:nth-child(2) { text-align: left; }
+.token-table thead th { color: #b7c5df; }
+.token-table tbody td { color: #d7dff0; }
+@media (max-width: 760px) { .view-tabs { overflow-x: auto; } .view-tabs button { white-space: nowrap; } .token-chart { padding: 12px; } }

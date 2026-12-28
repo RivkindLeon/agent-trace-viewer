@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '@agent-trace-viewer/core';
 import { summarizeSession } from './index.ts';
 import { TimelineView } from './timeline-view.tsx';
+import { TokensView } from './tokens-view.tsx';
 import type { ParseRequest, ParseResponse } from './protocol.ts';
 import './style.css';
 
@@ -40,7 +41,7 @@ function App() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
-  const [view, setView] = useState<'overview' | 'timeline'>('overview');
+  const [view, setView] = useState<'overview' | 'timeline' | 'tokens'>('overview');
   const fileInput = useRef<HTMLInputElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const requestId = useRef(0);
@@ -124,6 +125,7 @@ function App() {
     {session && <div class="view-tabs" role="tablist" aria-label="Session views">
       <button type="button" role="tab" aria-selected={view === 'overview'} onClick={() => setView('overview')}>Overview</button>
       <button type="button" role="tab" aria-selected={view === 'timeline'} onClick={() => setView('timeline')}>Timeline</button>
+      <button type="button" role="tab" aria-selected={view === 'tokens'} onClick={() => setView('tokens')}>Tokens &amp; context</button>
     </div>}
     {overview && view === 'overview' && <section class="overview" role="tabpanel" aria-label="Session overview">
       <div class="section-heading">
@@ -157,6 +159,7 @@ function App() {
       {overview.outcome && <div class="outcome-card"><h3>Last answer</h3><p>{overview.outcome.slice(0, 500)}{overview.outcome.length > 500 ? '…' : ''}</p></div>}
     </section>}
     {session && view === 'timeline' && <TimelineView session={session} />}
+    {session && view === 'tokens' && <TokensView session={session} />}
   </main>;
 }
 
