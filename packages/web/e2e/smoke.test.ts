@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
+
+const sourceLabel = {
+  'claude-code': 'Claude Code', codex: 'Codex CLI', openclaw: 'OpenClaw', unknown: 'Unknown',
+} as const;
+const numeric = async (locator: { innerText(): Promise<string> }): Promise<number> =>
+  Number((await locator.innerText()).replaceAll(',', ''));
+
+test('every synthetic fixture loads in the browser with expected overview and tool inspector', async t => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const names = (await readdir(resolve('fixtures'), { withFileTypes: true }))
+      .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+    assert.ok(names.length >= 8);
+    for (const name of names) await t.test(name, async () => {
+      const directory = resolve('fixtures', name);
+      const expected = JSON.parse(await readFile(resolve(directory, 'expected.json'), 'utf8')).overview;
+      const page = await browser.newPage();
+      try {
+        await page.goto(pathToFileURL(resolve('dist/index.html')).href);
+        await page.locator('input[type="file"]').setInputFiles(resolve(directory, 'session.jsonl'));
+        await page.getByRole('tabpanel', { name: 'Session overview' }).waitFor();
+        assert.equal(await page.locator('.source-tag').innerText(), sourceLabel[expected.source as keyof typeof sourceLabel], name);
+        assert.equal(await page.locator('.session-meta span').first().innerText(), expected.id, name);
+        if (expected.title) assert.equal(await page.locator('.overview h2').innerText(), expected.title, name);
+        assert.equal(await page.locator('.metric-card').nth(0).locator('strong').innerText(), `${expected.durationMs / 1000}s`, name);
+        assert.equal(await numeric(page.locator('.metric-card').nth(1).locator('strong')), expected.turns, name);
+        assert.equal(await numeric(page.locator('.metric-card').nth(2).locator('strong')), expected.toolCalls, name);
+        const counters = page.locator('.detail-card').first().locator('.usage-row strong');
+        for (const [index, key] of ['input', 'output', 'cacheRead', 'cacheWrite'].entries()) {
+          assert.equal(await numeric(counters.nth(index)), expected.usage[key], `${name} ${key}`);
+        }
+        assert.equal(await page.locator('.detail-card').nth(1).locator('.usage-row strong').first().innerText(),
+          expected.models.join(', ') || 'Unknown', name);
+        if (expected.cost) {
+          const shown = await page.locator('.detail-card').nth(1).locator('.usage-row strong').last().innerText();
+          assert.equal(shown, `${expected.cost.estimated ? '~' : ''}$${expected.cost.usd.toFixed(4)}`, name);
+        }
+        await page.getByRole('tab', { name: 'Timeline' }).click();
+        const lanes = page.locator('.lane-toggle');
+        for (let index = 0, count = await lanes.count(); index < count; index++) {
+          if (await lanes.nth(index).getAttribute('aria-expanded') === 'false') await lanes.nth(index).click();
+        }
+        if (expected.toolCalls > 0) {
+          await page.locator('.step-row.kind-tool').first().click();
+          await page.getByRole('dialog').waitFor();
+          assert.match(await page.getByRole('dialog').innerText(), /Tool input/);
+          assert.match(await page.getByRole('dialog').innerText(), /Source lines?:/);
+          await page.getByRole('button', { name: 'Close step inspector' }).click();
+          assert.equal(await page.getByRole('dialog').count(), 0);
+        }
+      } finally { await page.close(); }
+    });
+  } finally { await browser.close(); }
+});
