@@ -50,7 +50,7 @@ test('CLI overview reports changed paths, errors, known cost, and PR links', asy
   assert.match(summary, /Files changed: 2\nTool errors: 4\n/);
   const withMetadata = await parseSessionFile(fixture('claude-subagent'));
   const metadataSummary = formatOverview(withMetadata);
-  assert.match(metadataSummary, /Cost: \$0\.2500 \(estimated\)/);
+  assert.match(metadataSummary, /Cost: ~\$0\.2500/);
   assert.match(metadataSummary, /PR: https:\/\/github\.com\/example\/demo\/pull\/12/);
 });
 

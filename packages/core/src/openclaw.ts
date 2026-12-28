@@ -1,4 +1,5 @@
 import type { ParseWarning, Session, Step, Usage } from './model.ts';
+import { estimateSessionCost } from './prices.ts';
 
 type RecordValue = Record<string, unknown>;
 type Lines = string | Iterable<string> | AsyncIterable<string>;
@@ -220,5 +221,7 @@ export async function parseOpenClaw(lines: Lines): Promise<Session> {
   session.startedAt ||= timestamps[0] ?? '';
   session.endedAt = timestamps.at(-1) ?? session.startedAt;
   session.steps.sort((a, b) => a.at.localeCompare(b.at) || a.raw[0]! - b.raw[0]!);
+  const cost = estimateSessionCost(session);
+  if (cost) session.cost = cost;
   return session;
 }

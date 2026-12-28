@@ -67,6 +67,16 @@ Rules:
 - Cost: use explicit cost records when present (Claude Code `cost-state`); otherwise a price table in
   `core/prices.ts` and mark `estimated: true`.
 
+For M3.2, estimates use standard published API token rates reviewed on 2026-12-28
+([Anthropic](https://platform.claude.com/docs/en/about-claude/pricing),
+[OpenAI](https://platform.openai.com/pricing/)). Estimate only when the entire session has exactly one model
+listed in `core/prices.ts` and nonzero usage; unknown or mixed-model sessions have no cost rather than a guessed
+allocation. Preserve an explicit `cost-state` even if an estimate would be possible. Claude Code and OpenClaw
+`input` counters are treated as fresh input; Codex `input` includes its cache counters, so subtract those before
+pricing fresh input. Reasoning is a subset of output and is never priced again. Cache writes use the shortest
+published TTL; subscription billing, cloud premiums, batch/priority tiers, long-context rates, and tool-specific
+charges are not inferred. The CLI prefixes every `estimated: true` cost with `~`.
+
 ## Parsers
 
 One module per source: `detect(firstLines): boolean` and `parse(lines): Session`. Known record types:
