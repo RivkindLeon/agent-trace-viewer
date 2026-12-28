@@ -20,7 +20,8 @@ export function detectSource(firstLines: string | Iterable<string>): Source {
         ['user', 'assistant', 'system'].includes(String(record.type))) return 'claude-code';
 
     if (codexTypes.has(String(record.type)) && isObject(record.payload)) return 'codex';
+    if (record.type === 'session' && typeof record.id === 'string' &&
+        typeof record.timestamp === 'string' && typeof record.cwd === 'string') return 'openclaw';
   }
-  // OpenClaw's record shape is intentionally unspecified until M2.4.
   return 'unknown';
 }
