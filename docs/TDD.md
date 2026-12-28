@@ -199,6 +199,15 @@ Applied to every string field on export. Patterns: common key prefixes (`sk-`, `
 `TOKEN|SECRET|PASSWORD|KEY`, e-mail addresses, `/Users/<name>`/`/home/<name>` → `~`. Returns the redacted
 session plus a report (counts per pattern). Tests use planted fake secrets in fixtures.
 
+## CLI overview (M3.1)
+
+`atv [--json] <session.jsonl>` detects and parses one supported source. Unknown formats and read failures
+exit non-zero with a short diagnostic on stderr. `--json` emits the complete normalized `Session` as JSON,
+without a wrapper or summary prose. The default plain-text overview reports source, session id, optional title,
+models, start/end/duration, user-step turns, tool calls, token counters, unique changed-file paths (excluding
+reads), explicit tool errors, parse-warning count, optional known cost, the last assistant text (one line,
+truncated to 160 characters), and PR links. Cost estimation is reserved for M3.2; absent cost is omitted.
+
 ## Export
 
 `atv export` writes one HTML file with the viewer JS/CSS and the **already redacted** normalised session

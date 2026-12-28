@@ -41,7 +41,7 @@ Done when: one real session from each source parses with no unknown-type warning
 
 ## M3 — CLI summary
 
-- [ ] M3.1 `atv <file>`: overview block (TDD Session totals) as plain text; `--json` prints the normalised session
+- [x] M3.1 `atv <file>`: overview block (TDD Session totals) as plain text; `--json` prints the normalised session (PR #24)
 - [ ] M3.2 Cost: `cost-state` when present, else `core/prices.ts` estimate marked `~`
 - [ ] M3.3 `atv <dir>`: table of all sessions in a directory (date, source, duration, tokens, cost, title), newest first
 
