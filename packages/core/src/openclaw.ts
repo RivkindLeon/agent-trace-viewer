@@ -128,7 +128,8 @@ export async function parseOpenClaw(lines: Lines): Promise<Session> {
     if (type === 'message') {
       const message = object(record.message);
       const role = string(message?.role);
-      if (!message || !['user', 'assistant', 'toolResult'].includes(role ?? '')) {
+      if (!message || !['user', 'assistant', 'toolResult'].includes(role ?? '') ||
+          !Object.hasOwn(message, 'content')) {
         warn('unknown-record', lineNumber, 'Invalid message record');
         continue;
       }

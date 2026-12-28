@@ -12,7 +12,8 @@ skip them and take the next one.
       `web` packages with one passing test each; scripts `typecheck`, `test`, `check` (PR #1)
 - [x] M0.3 CI: `.github/workflows/ci.yml` runs `npm ci && npm run check` on push and PR (Node 26) (PR #2)
 - [x] M0.4 Fixture guard: `tools/check-fixtures.ts` (TDD "Fixtures" rules), wired into `check` (PR #3)
-- [ ] M0.5 Branch protection on `main`: required CI check from M0.3, PRs only (Claude)
+- [x] M0.5 Branch protection on `main`: required CI check from M0.3, PRs only (Claude)
+      (GitHub branch protection; PR #23 verified red with a failing test, then green after the fix)
 
 Done when: a PR with a deliberately failing test goes red, and green after the fix.
 
@@ -34,7 +35,7 @@ Done when: all Claude Code fixtures match `expected.json`; Claude runs the parse
 - [x] M2.2 Codex parser (TDD record list); fixtures `codex-basic`, `codex-aborted` (PR #19)
 - [x] M2.3 Codex file operations from `apply_patch`; fixture `codex-patch` (PR #20)
 - [x] M2.4 Capture the OpenClaw session format from the server, write it into TDD, build a synthetic fixture (Claude) (PR #22)
-- [ ] M2.5 OpenClaw parser per M2.4
+- [x] M2.5 OpenClaw parser per M2.4 (PR #23)
 
 Done when: one real session from each source parses with no unknown-type warnings (checked by Claude, logs not committed).
 
