@@ -2,6 +2,11 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { detectSource, parseClaude, parseCodex, parseOpenClaw } from '@agent-trace-viewer/core';
 import type { Session } from '@agent-trace-viewer/core';
+import { openBrowser, startViewer } from './server.ts';
+
+export { embedSession, startViewer } from './server.ts';
+
+const usage = 'Usage: atv [--json] <session.jsonl|directory>\n       atv open <session.jsonl>\n';
 
 const sourceName: Record<Session['source'], string> = {
   'claude-code': 'Claude Code', codex: 'Codex', openclaw: 'OpenClaw', unknown: 'Unknown',
@@ -110,13 +115,28 @@ export async function runCli(
   stderr: (text: string) => void = text => process.stderr.write(text),
 ): Promise<number> {
   if (args.includes('--help') || args.includes('-h')) {
-    stdout('Usage: atv [--json] <session.jsonl|directory>\n');
+    stdout(usage);
     return 0;
+  }
+  if (args[0] === 'open') {
+    if (args.length !== 2 || args[1]!.startsWith('-')) { stderr(usage); return 1; }
+    try {
+      const info = await stat(args[1]!);
+      if (!info.isFile()) throw new Error('Expected a session file');
+      const session = await parseSessionFile(args[1]!);
+      const { url } = await startViewer(session);
+      stdout(`Viewer ready: ${url}\n`);
+      openBrowser(url);
+      return 0;
+    } catch (error) {
+      stderr(`atv: ${error instanceof Error ? error.message : 'Unable to open session'}\n`);
+      return 1;
+    }
   }
   const json = args.includes('--json');
   const paths = args.filter(arg => arg !== '--json');
   if (paths.length !== 1 || paths[0]!.startsWith('-')) {
-    stderr('Usage: atv [--json] <session.jsonl|directory>\n');
+    stderr(usage);
     return 1;
   }
   try {

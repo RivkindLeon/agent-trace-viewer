@@ -25,9 +25,18 @@ const duration = (ms?: number): string => {
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 };
 
+function preloadedSession(): Session | null {
+  const json = document.getElementById('preloaded-session')?.textContent;
+  if (!json) return null;
+  try { return JSON.parse(json) as Session; }
+  catch { return null; }
+}
+
+const initialSession = preloadedSession();
+
 function App() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [fileName, setFileName] = useState('');
+  const [session, setSession] = useState<Session | null>(initialSession);
+  const [fileName, setFileName] = useState(initialSession?.title ?? 'Preloaded session');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
