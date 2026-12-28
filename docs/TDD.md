@@ -77,7 +77,9 @@ One module per source: `detect(firstLines): boolean` and `parse(lines): Session`
 - **Codex:** `session_meta`, `turn_context` (model, effort), `response_item` (`message`, `reasoning`,
   `function_call`, `function_call_output`, `custom_tool_call(_output)`, `web_search_call`), `event_msg`
   (`token_count`, `agent_message`, `turn_aborted`).
-- **OpenClaw:** to be specified from a captured sample (PROGRESS M2.4).
+- **OpenClaw:** JSONL with a `session` header followed by session-manager entries (`message`, `model_change`,
+  `compaction`, `reset`, `branch_summary`, `custom`, `custom_message`, `label`, `session_info`, and
+  `thinking_level_change`; see the mapping below).
 
 ### Claude Code metadata mapping
 
@@ -140,6 +142,45 @@ Codex rollout JSONL stores records as `{ type, payload, timestamp }`. Apply thes
   of output and is not added to it. Missing optional counters are zero.
 
 Use only synthetic values and fixture records for tests; never commit a real Codex rollout.
+
+### OpenClaw session mapping
+
+The OpenClaw source is the server's session-manager JSONL format. The first record is a header:
+`{ type: 'session', version?, id, timestamp, cwd, parentSession? }`. Later records are session entries with
+`{ type, id, parentId, timestamp, ... }`. `parentId` records transcript ancestry; it does not reorder entries.
+Use each entry's ISO `timestamp` as the step time and preserve source-line order for ties. Header `id`,
+`timestamp`, and `cwd` populate session id, start time, and working directory. Header `parentSession`, when
+present, makes every step in this single-session file use lane `subagent:<parentSession>`; otherwise use
+`main`. `appendMode: 'side'` is persistence metadata, not proof of a subagent lane.
+
+- `message` contains an `AgentMessage`. A user message creates a `user` step from string content or text blocks.
+  An assistant message creates `assistant` and `thinking` steps from its `text` and `thinking` blocks in order;
+  ignore image and opaque provider-replay blocks. Use its `model` as the authoritative model for that message.
+  `toolCall` blocks create pending tool steps keyed by `id`, with `name` and `arguments` as tool name/input.
+  The separate `toolResult` message pairs by `toolCallId`; its text content is joined with newlines and its
+  `isError` flag is authoritative. Tool duration is result-entry timestamp minus call-entry timestamp. A
+  result without a pending call is ignored and warns `unpaired-tool-call` at the result line; a call without a
+  result is retained without output and warns at the call line. Do not infer errors from result text.
+- Assistant `usage` is per response. Map `input`, `output`, `cacheRead`, and `cacheWrite` to the normalized
+  usage fields; `reasoning` is absent unless the source explicitly adds it. Sum these counters once per
+  assistant message for session totals. Do not map monetary `cost` into `Session.cost` because OpenClaw's
+  usage cost is provider/runtime accounting, not an explicit user-billed session total.
+- `model_change` updates the model for subsequent assistant messages until a message's own `model` overrides
+  it. `session_info.name` updates the title; last non-empty name wins. Deduplicate models in first-seen order.
+- `compaction` creates a `compaction` step with its `summary` text. `reset`, `branch_summary`, `custom`,
+  `label`, and `thinking_level_change` are known control/metadata records and are ignored without warnings.
+  `custom_message` creates an `other` step only when `display` is true and it has visible text; otherwise ignore
+  it. Do not parse `details`, `custom.data`, image payloads, or provider replay state.
+- Unknown record types produce an `other` step when they have a valid timestamp and an
+  `unknown-record` warning. Invalid JSON produces `invalid-json`; an incomplete final JSON line produces
+  `truncated-line`. Known records missing required fields are ignored and produce `unknown-record` rather than
+  throwing. Never include raw payloads in warnings.
+
+Fixture `openclaw-basic` must be generated from invented header/entry values by `tools/make-fixture.ts` and
+contain a user prompt, an assistant response with thinking and one tool call, a paired tool result, a final
+assistant response with usage, a model change, and a compaction marker. `expected.json` records its normalized
+overview and step kinds. Real server logs may be inspected locally to confirm record shapes, but must never be
+copied, redacted, or derived into the repository.
 
 ## Analyses (`core/analyze/*`)
 

@@ -1,0 +1,44 @@
+{
+  "overview": {
+    "source": "openclaw",
+    "id": "synthetic-openclaw-basic",
+    "title": "Synthetic child session",
+    "cwd": "/home/demo/project",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:06.000Z",
+    "durationMs": 6000,
+    "models": [
+      "openclaw-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 1,
+    "usage": {
+      "input": 120,
+      "output": 30,
+      "cacheRead": 25,
+      "cacheWrite": 5
+    }
+  },
+  "stepKinds": [
+    "user",
+    "thinking",
+    "tool",
+    "assistant",
+    "compaction"
+  ],
+  "lanes": [
+    "subagent:synthetic-openclaw-parent",
+    "subagent:synthetic-openclaw-parent",
+    "subagent:synthetic-openclaw-parent",
+    "subagent:synthetic-openclaw-parent",
+    "subagent:synthetic-openclaw-parent"
+  ],
+  "files": [
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "findings": []
+}
