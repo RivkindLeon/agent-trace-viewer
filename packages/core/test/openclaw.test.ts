@@ -95,3 +95,14 @@ test('OpenClaw warns on malformed, unknown, missing, and unpaired records withou
   assert.equal(JSON.stringify(session.warnings).includes('secret example'), false);
   assert.equal(session.steps[0]?.tool?.output, undefined);
 });
+
+test('OpenClaw rejects a message missing required content', async () => {
+  const rows = [
+    row('session', 0, { id: 'synthetic-missing-content', cwd: '/home/demo' }),
+    row('message', 1, { message: { role: 'user' } }),
+  ];
+  const session = await parseOpenClaw(rows.join('\n'));
+  assert.deepEqual(session.steps, []);
+  assert.deepEqual(session.warnings.map(({ kind, line }) => ({ kind, line })),
+    [{ kind: 'unknown-record', line: 2 }]);
+});
