@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { parseSessionFile, startViewer } from '../../cli/src/index.ts';
 
 const sourceLabel = {
   'claude-code': 'Claude Code', codex: 'Codex CLI', openclaw: 'OpenClaw', unknown: 'Unknown',
@@ -21,6 +22,10 @@ test('every synthetic fixture loads in the browser with expected overview and to
       const directory = resolve('fixtures', name);
       const expected = JSON.parse(await readFile(resolve(directory, 'expected.json'), 'utf8')).overview;
       const page = await browser.newPage();
+      const networkRequests: string[] = [];
+      page.on('request', request => {
+        if (/^https?:\/\//.test(request.url())) networkRequests.push(request.url());
+      });
       try {
         await page.goto(pathToFileURL(resolve('dist/index.html')).href);
         await page.locator('input[type="file"]').setInputFiles(resolve(directory, 'session.jsonl'));
@@ -54,7 +59,31 @@ test('every synthetic fixture loads in the browser with expected overview and to
           await page.getByRole('button', { name: 'Close step inspector' }).click();
           assert.equal(await page.getByRole('dialog').count(), 0);
         }
+        assert.deepEqual(networkRequests, [], `${name} made a network request`);
       } finally { await page.close(); }
     });
   } finally { await browser.close(); }
+});
+
+test('preloaded loopback viewer makes no requests after its static assets load', async () => {
+  const browser = await chromium.launch({ headless: true });
+  const session = await parseSessionFile(resolve('fixtures/openclaw-basic/session.jsonl'));
+  const { server, url } = await startViewer(session);
+  const page = await browser.newPage();
+  try {
+    await page.goto(url);
+    await page.getByRole('tabpanel', { name: 'Session overview' }).waitFor();
+    const laterRequests: string[] = [];
+    page.on('request', request => laterRequests.push(request.url()));
+    await page.getByRole('tab', { name: 'Timeline' }).click();
+    await page.locator('.lane-toggle').click();
+    await page.locator('.step-row.kind-tool').click();
+    await page.getByRole('dialog').waitFor();
+    assert.deepEqual(laterRequests, []);
+  } finally {
+    await page.close();
+    await browser.close();
+    server.closeAllConnections();
+    await new Promise<void>((resolveClose, reject) => server.close(error => error ? reject(error) : resolveClose()));
+  }
 });

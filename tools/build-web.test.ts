@@ -15,3 +15,10 @@ test('web build is self-contained with one HTML, JS, CSS and an embedded parser 
   assert.match(css, /dropzone/);
   assert.doesNotMatch(html, /https?:\/\//);
 });
+
+test('production viewer bundle has no network request APIs', () => {
+  const js = readFileSync('dist/app.js', 'utf8');
+  for (const api of [/\bfetch\s*\(/, /\bXMLHttpRequest\b/, /\bWebSocket\b/]) {
+    assert.doesNotMatch(js, api);
+  }
+});
