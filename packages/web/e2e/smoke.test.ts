@@ -54,6 +54,17 @@ test('every synthetic fixture loads in the browser with expected overview and to
         assert.equal(await page.locator('.compaction-markers line').first().count(),
           parsed.steps.some(step => step.kind === 'compaction') && requests > 0 ? 1 : 0, `${name} compaction markers`);
         if (requests) assert.equal(await page.locator('.token-chart svg').count(), 2, `${name} charts`);
+        if (name === 'claude-files') {
+          await page.getByRole('tab', { name: 'Files' }).click();
+          await page.getByRole('tabpanel', { name: 'Session files' }).waitFor();
+          assert.equal(await page.locator('.files-table tbody tr').count(), 2);
+          await page.getByRole('button', { name: '/home/demo/project/src/index.ts' }).click();
+          assert.equal(await page.locator('.file-step-link').count(), 4);
+          await page.locator('.file-step-link').first().click();
+          await page.getByRole('dialog').waitFor();
+          assert.equal(await page.locator('.step-focused').count(), 1);
+          await page.getByRole('button', { name: 'Close step inspector' }).click();
+        }
         await page.getByRole('tab', { name: 'Timeline' }).click();
         const lanes = page.locator('.lane-toggle');
         for (let index = 0, count = await lanes.count(); index < count; index++) {

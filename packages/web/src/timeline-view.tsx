@@ -8,7 +8,7 @@ const clock = (at: string): string => {
   return Number.isFinite(date) ? new Date(date).toLocaleTimeString('en-US', { hour12: false }) : '--:--:--';
 };
 
-export function TimelineView({ session }: { session: Session }) {
+export function TimelineView({ session, focusedStepId = null }: { session: Session; focusedStepId?: string | null }) {
   const [collapsed, setCollapsed] = useState<Set<Step['lane']>>(() =>
     new Set(session.steps.map(step => step.lane).filter(lane => lane !== 'main')));
   const [scrollTop, setScrollTop] = useState(0);
@@ -26,6 +26,28 @@ export function TimelineView({ session }: { session: Session }) {
     setViewportHeight(element.clientHeight);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!focusedStepId) return;
+    const step = session.steps.find(item => item.id === focusedStepId);
+    if (!step) return;
+    setSelected(step);
+    if (step.lane !== 'main') setCollapsed(previous => {
+      if (!previous.has(step.lane)) return previous;
+      const next = new Set(previous);
+      next.delete(step.lane);
+      return next;
+    });
+  }, [session, focusedStepId]);
+
+  useEffect(() => {
+    if (!focusedStepId) return;
+    const index = rows.findIndex(row => row.kind === 'step' && row.step.id === focusedStepId);
+    if (index < 0 || !scroller.current) return;
+    const offset = Math.max(0, index * 64 - 128);
+    scroller.current.scrollTop = offset;
+    setScrollTop(offset);
+  }, [rows, focusedStepId]);
 
   const toggleLane = (lane: Step['lane']) => {
     setCollapsed(previous => {
@@ -55,7 +77,7 @@ export function TimelineView({ session }: { session: Session }) {
         </div>;
         const step = row.step;
         return <div role="listitem" key={`${step.id}-${range.start + index}`}>
-          <button type="button" class={`timeline-row step-row kind-${step.kind} ${step.tool?.isError ? 'step-error' : ''}`}
+          <button type="button" class={`timeline-row step-row kind-${step.kind} ${step.tool?.isError ? 'step-error' : ''} ${focusedStepId === step.id ? 'step-focused' : ''}`}
             aria-label={`Inspect ${step.kind} step at ${clock(step.at)}`} onClick={() => setSelected(step)}>
           <span class="step-clock">{clock(step.at)}</span>
           <span class="step-track"><span class="step-marker" style={{ left: `${row.offset}%` }} /></span>
