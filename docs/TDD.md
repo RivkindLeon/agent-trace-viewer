@@ -28,6 +28,12 @@ format detection and parsing happen in the worker. A worker response contains a 
 error. The Overview view derives its metrics from that session and ignores stale responses after a newer file
 selection. No source log is uploaded or persisted.
 
+For M4.2, the Timeline uses fixed 64 px rows and renders only the viewport plus five overscan rows. A mini
+time axis positions each step relative to the session start/end. One header is inserted at the first step of
+each subagent lane; lanes start collapsed and can be expanded without reordering steps. Tool failures use the
+source's explicit `isError` flag. The row shows kind, timestamp, a short content/tool preview, and tool
+duration when known; full content remains for the M4.3 inspector.
+
 ## Normalised model
 
 ```ts
