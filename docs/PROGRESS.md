@@ -43,7 +43,7 @@ Done when: one real session from each source parses with no unknown-type warning
 
 - [x] M3.1 `atv <file>`: overview block (TDD Session totals) as plain text; `--json` prints the normalised session (PR #24)
 - [x] M3.2 Cost: `cost-state` when present, else `core/prices.ts` estimate marked `~` (PR #25)
-- [ ] M3.3 `atv <dir>`: table of all sessions in a directory (date, source, duration, tokens, cost, title), newest first
+- [x] M3.3 `atv <dir>`: table of all sessions in a directory (date, source, duration, tokens, cost, title), newest first (PR #26)
 
 Done when: `atv ~/.claude/projects/<p>/` lists real sessions with sensible numbers (Claude checks 2 by hand).
 

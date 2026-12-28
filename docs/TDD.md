@@ -216,7 +216,13 @@ exit non-zero with a short diagnostic on stderr. `--json` emits the complete nor
 without a wrapper or summary prose. The default plain-text overview reports source, session id, optional title,
 models, start/end/duration, user-step turns, tool calls, token counters, unique changed-file paths (excluding
 reads), explicit tool errors, parse-warning count, optional known cost, the last assistant text (one line,
-truncated to 160 characters), and PR links. Cost estimation is reserved for M3.2; absent cost is omitted.
+truncated to 160 characters), and PR links. Price-table estimation follows the M3.2 rule above; absent cost is omitted.
+
+For M3.3, `atv <directory>` scans only direct `.jsonl` files and prints a table of start date (UTC), source,
+duration, normalized input/output counters, cost if present, and title, newest start time first. Other files and
+nested directories are ignored. Unsupported or unreadable JSONL files are skipped with a count on stderr;
+unexpected parser failures remain errors. An empty result prints a short message. `--json` is valid only for a
+single file, not a directory.
 
 ## Export
 
