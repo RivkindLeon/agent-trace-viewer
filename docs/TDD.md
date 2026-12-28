@@ -21,6 +21,13 @@ tools/             fixture generator, size/perf scripts
 `core` must run unchanged in Node and in the browser: no `fs`, no `path`, no Node globals. Input is a string or
 an async iterable of lines.
 
+For M4.1, `npm run build` emits `dist/index.html`, `dist/app.js`, and `dist/app.css`. The worker is bundled
+first and embedded as a Blob Worker source string inside `app.js`, keeping the static bundle to three files.
+The main thread reads a selected or dropped local file with `File.text()` and sends its contents to the worker;
+format detection and parsing happen in the worker. A worker response contains a normalized `Session` or a short
+error. The Overview view derives its metrics from that session and ignores stale responses after a newer file
+selection. No source log is uploaded or persisted.
+
 ## Normalised model
 
 ```ts
