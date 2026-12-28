@@ -124,3 +124,19 @@ h3 { margin: 0 0 15px; font-size: 14px; letter-spacing: -.02em; }
 .token-table thead th { color: #b7c5df; }
 .token-table tbody td { color: #d7dff0; }
 @media (max-width: 760px) { .view-tabs { overflow-x: auto; } .view-tabs button { white-space: nowrap; } .token-chart { padding: 12px; } }
+.files-section { margin-top: 28px; }
+.files-intro { color: #a7b3ca; font-size: 13px; line-height: 1.6; }
+.files-table-wrap { max-width: 100%; overflow-x: auto; margin-top: 22px; border: 1px solid #ffffff1a; border-radius: 12px; background: #171f33; }
+.files-table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+.files-table th, .files-table td { padding: 13px 15px; border-bottom: 1px solid #ffffff13; text-align: right; }
+.files-table th:first-child { text-align: left; }
+.files-table thead th { color: #b7c5df; }
+.files-table tbody td { color: #d7dff0; font-variant-numeric: tabular-nums; }
+.file-link, .file-step-link { padding: 0; border: 0; background: none; color: #c9abff; text-align: left; overflow-wrap: anywhere; }
+.file-link:hover, .file-step-link:hover { text-decoration: underline; }
+.file-link:focus-visible, .file-step-link:focus-visible { outline: 2px solid #c9a9ff; outline-offset: 3px; }
+.file-steps { margin-top: 17px; padding: 23px; border: 1px solid #ffffff1a; border-radius: 12px; background: #171f33; }
+.file-steps h3 { overflow-wrap: anywhere; }
+.file-steps ol { margin: 0; padding-left: 21px; }
+.file-steps li { padding: 6px 0; color: #b7c5df; font-size: 12px; }
+.timeline-list button.step-row.step-focused { background: #8266bb38; box-shadow: inset 3px 0 #c9a9ff; }

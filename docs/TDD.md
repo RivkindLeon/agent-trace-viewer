@@ -62,6 +62,12 @@ when timestamps are missing or equal. A readable table exposes exact values. If 
 usage, show an empty state without fabricating points from session totals. See D-007 for source-specific input
 semantics; unit tests cover the arithmetic and browser tests cover each synthetic fixture.
 
+For M5.2, Files groups only normalized `Step.files` evidence by exact path. Count read/edit/create/delete
+touches independently; first and last touch are the earliest/latest recorded timestamps. Selecting a file lists
+its touching steps in session order. A step link switches to Timeline, expands its subagent lane if necessary,
+scrolls to and highlights the virtualized row, and opens the Step inspector. No operation is inferred from raw
+tool text in the viewer; parser evidence remains authoritative.
+
 ## Normalised model
 
 ```ts

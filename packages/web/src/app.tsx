@@ -4,6 +4,7 @@ import type { Session } from '@agent-trace-viewer/core';
 import { summarizeSession } from './index.ts';
 import { TimelineView } from './timeline-view.tsx';
 import { TokensView } from './tokens-view.tsx';
+import { FilesView } from './files-view.tsx';
 import type { ParseRequest, ParseResponse } from './protocol.ts';
 import './style.css';
 
@@ -41,7 +42,8 @@ function App() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
-  const [view, setView] = useState<'overview' | 'timeline' | 'tokens'>('overview');
+  const [view, setView] = useState<'overview' | 'timeline' | 'tokens' | 'files'>('overview');
+  const [focusedStepId, setFocusedStepId] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const requestId = useRef(0);
@@ -80,6 +82,7 @@ function App() {
     setFileName(file.name);
     setSession(null);
     setView('overview');
+    setFocusedStepId(null);
     setError('');
     setStatus('Reading local file…');
     try {
@@ -126,6 +129,7 @@ function App() {
       <button type="button" role="tab" aria-selected={view === 'overview'} onClick={() => setView('overview')}>Overview</button>
       <button type="button" role="tab" aria-selected={view === 'timeline'} onClick={() => setView('timeline')}>Timeline</button>
       <button type="button" role="tab" aria-selected={view === 'tokens'} onClick={() => setView('tokens')}>Tokens &amp; context</button>
+      <button type="button" role="tab" aria-selected={view === 'files'} onClick={() => setView('files')}>Files</button>
     </div>}
     {overview && view === 'overview' && <section class="overview" role="tabpanel" aria-label="Session overview">
       <div class="section-heading">
@@ -158,8 +162,9 @@ function App() {
       </div>
       {overview.outcome && <div class="outcome-card"><h3>Last answer</h3><p>{overview.outcome.slice(0, 500)}{overview.outcome.length > 500 ? '…' : ''}</p></div>}
     </section>}
-    {session && view === 'timeline' && <TimelineView session={session} />}
+    {session && view === 'timeline' && <TimelineView session={session} focusedStepId={focusedStepId} />}
     {session && view === 'tokens' && <TokensView session={session} />}
+    {session && view === 'files' && <FilesView session={session} onSelectStep={id => { setFocusedStepId(id); setView('timeline'); }} />}
   </main>;
 }
 
