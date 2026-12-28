@@ -54,7 +54,7 @@ Done when: `atv ~/.claude/projects/<p>/` lists real sessions with sensible numbe
 - [x] M4.3 Step inspector: side panel with full content, raw line numbers, truncation with "show all" (PR #29)
 - [x] M4.4 `atv open <file>`: serves the bundle on 127.0.0.1 with a random port and the session preloaded (PR #30)
 - [x] M4.5 Playwright smoke: load each fixture, overview numbers equal `expected.json`, click a tool step, inspector opens (PR #31)
-- [ ] M4.6 No-network test: bundle contains no `fetch`/`XMLHttpRequest`/`WebSocket`; e2e asserts zero requests after load
+- [x] M4.6 No-network test: bundle contains no `fetch`/`XMLHttpRequest`/`WebSocket`; e2e asserts zero requests after load ([PR #32](https://github.com/RivkindLeon/agent-trace-viewer/pull/32))
 
 Done when: Leon opens a real bad night of the `codex` agent and finds the stuck part (Leon).
 

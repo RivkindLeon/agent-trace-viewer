@@ -50,6 +50,11 @@ tests against the built `file://` viewer. Every committed synthetic fixture is l
 its displayed Overview totals are compared with `expected.json`, and each fixture with a tool step opens the
 Step inspector. These tests run in CI after the build and fixture guard.
 
+For M4.6, the build test rejects `fetch(`, `XMLHttpRequest`, and `WebSocket` in the production JS bundle.
+Browser smoke records HTTP(S) requests while loading each fixture from `file://` and requires none. It also
+checks that the preloaded loopback viewer makes no additional requests after its static assets have loaded,
+including after Timeline and inspector interaction.
+
 ## Normalised model
 
 ```ts
