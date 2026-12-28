@@ -391,6 +391,67 @@ export function makeCodexPatchFixture(): { sessionJsonl: string; expectedJson: s
     expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
 }
 
+export function makeOpenClawBasicFixture(): { sessionJsonl: string; expectedJson: string } {
+  const sessionId = 'synthetic-openclaw-basic';
+  const parentSession = 'synthetic-openclaw-parent';
+  const cwd = '/home/demo/project';
+  const model = 'openclaw-synthetic-model';
+  const entry = (type: string, second: number, id: string, parentId: string | null, fields: Record<string, unknown> = {}) => ({
+    type, id, parentId, timestamp: at(second), ...fields,
+  });
+  const records = [
+    { type: 'session', version: 1, id: sessionId, timestamp: at(0), cwd, parentSession },
+    entry('session_info', 1, 'oc-info', null, { name: 'Synthetic child session' }),
+    entry('model_change', 1, 'oc-model', 'oc-info', { provider: 'openai', modelId: model }),
+    entry('message', 2, 'oc-user', 'oc-model', {
+      message: { role: 'user', content: 'Inspect the invented project.', timestamp: Date.parse(at(2)) },
+    }),
+    entry('message', 3, 'oc-assistant-tool', 'oc-user', {
+      message: {
+        role: 'assistant', provider: 'openai', model, api: 'openai-responses',
+        content: [
+          { type: 'thinking', thinking: 'Check the synthetic source first.' },
+          { type: 'toolCall', id: 'call-openclaw-1', name: 'read', arguments: { path: 'src/index.ts' } },
+        ],
+        usage: { input: 80, output: 20, cacheRead: 15, cacheWrite: 0, totalTokens: 100,
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+        stopReason: 'toolUse', timestamp: Date.parse(at(3)),
+      },
+    }),
+    entry('message', 4, 'oc-tool-result', 'oc-assistant-tool', {
+      message: { role: 'toolResult', toolCallId: 'call-openclaw-1', toolName: 'read',
+        content: [{ type: 'text', text: 'export const answer = 42;' }], isError: false, timestamp: Date.parse(at(4)) },
+    }),
+    entry('message', 5, 'oc-assistant-final', 'oc-tool-result', {
+      message: {
+        role: 'assistant', provider: 'openai', model, api: 'openai-responses',
+        content: [{ type: 'text', text: 'The synthetic project exports an answer.' }],
+        usage: { input: 40, output: 10, cacheRead: 10, cacheWrite: 5, totalTokens: 50,
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+        stopReason: 'stop', timestamp: Date.parse(at(5)),
+      },
+    }),
+    entry('compaction', 6, 'oc-compaction', 'oc-assistant-final', {
+      summary: 'Synthetic compacted summary.', firstKeptEntryId: 'oc-assistant-final', tokensBefore: 500,
+    }),
+  ];
+  const expected = {
+    overview: {
+      source: 'openclaw', id: sessionId, title: 'Synthetic child session', cwd,
+      startedAt: at(0), endedAt: at(6), durationMs: 6000, models: [model], turns: 1, toolCalls: 1,
+      usage: { input: 120, output: 30, cacheRead: 25, cacheWrite: 5 },
+    },
+    stepKinds: ['user', 'thinking', 'tool', 'assistant', 'compaction'],
+    lanes: Array(5).fill(`subagent:${parentSession}`),
+    files: [[], [], [], [], []],
+    findings: [],
+  };
+  return {
+    sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n`,
+  };
+}
+
 export function writeCodexFixtures(root = resolve('fixtures')): void {
   for (const [name, fixture] of [
     ['codex-basic', makeCodexBasicFixture()], ['codex-aborted', makeCodexAbortedFixture()],
@@ -403,10 +464,19 @@ export function writeCodexFixtures(root = resolve('fixtures')): void {
   }
 }
 
+export function writeOpenClawFixtures(root = resolve('fixtures')): void {
+  const directory = resolve(root, 'openclaw-basic');
+  const fixture = makeOpenClawBasicFixture();
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(resolve(directory, 'session.jsonl'), fixture.sessionJsonl);
+  writeFileSync(resolve(directory, 'expected.json'), fixture.expectedJson);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeClaudeBasicFixture();
   writeClaudeSubagentFixture();
   writeClaudeFilesFixture();
   writeClaudeBrokenFixture();
   writeCodexFixtures();
+  writeOpenClawFixtures();
 }

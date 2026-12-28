@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture, makeOpenClawBasicFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -90,3 +90,24 @@ for (const [name, makeFixture] of [
     assert.deepEqual(checkFixtures(resolve('fixtures')), []);
   });
 }
+
+test('openclaw-basic is reproducible and uses synthetic session-manager entries', () => {
+  const fixture = makeOpenClawBasicFixture();
+  const directory = resolve('fixtures/openclaw-basic');
+  assert.equal(readFileSync(resolve(directory, 'session.jsonl'), 'utf8'), fixture.sessionJsonl);
+  assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
+  const records = fixture.sessionJsonl.trimEnd().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(records[0], {
+    type: 'session', version: 1, id: 'synthetic-openclaw-basic',
+    timestamp: '2026-01-01T00:00:00.000Z', cwd: '/home/demo/project',
+    parentSession: 'synthetic-openclaw-parent',
+  });
+  assert.equal(records.filter(record => record.type === 'message').length, 4);
+  assert.equal(records.find(record => record.type === 'message' && record.message.role === 'assistant')
+    .message.content.some((block: { type: string }) => block.type === 'toolCall'), true);
+  assert.equal(records.find(record => record.type === 'message' && record.message.role === 'toolResult')
+    .message.toolCallId, 'call-openclaw-1');
+  assert.deepEqual(JSON.parse(fixture.expectedJson).stepKinds,
+    ['user', 'thinking', 'tool', 'assistant', 'compaction']);
+  assert.deepEqual(checkFixtures(resolve('fixtures')), []);
+});
