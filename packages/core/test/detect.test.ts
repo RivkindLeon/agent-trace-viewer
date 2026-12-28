@@ -4,6 +4,7 @@ import {
   makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture,
   makeClaudeSubagentFixture,
   makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture,
+  makeOpenClawBasicFixture,
 } from '../../../tools/make-fixture.ts';
 import { detectSource } from '../src/index.ts';
 
@@ -34,6 +35,13 @@ test('detects Codex from a documented record shape after malformed and unrelated
   ];
   assert.equal(detectSource(lines), 'codex');
   assert.equal(detectSource(lines.join('\n')), 'codex');
+});
+
+test('detects OpenClaw from its session header', () => {
+  const { sessionJsonl } = makeOpenClawBasicFixture();
+  assert.equal(detectSource(sessionJsonl), 'openclaw');
+  assert.equal(detectSource(sessionJsonl.split('\n')), 'openclaw');
+  assert.equal(detectSource('{broken\n' + sessionJsonl), 'openclaw');
 });
 
 test('does not infer a format from shared names without their format-specific envelope', () => {
