@@ -45,6 +45,11 @@ The normalized session is placed in an inert JSON script tag in the HTML (with `
 the viewer reads it on load without `fetch`. The server rejects non-loopback Host headers and sends a restrictive
 Content Security Policy. The process stays alive to serve the viewer until stopped.
 
+For M4.5, `npm run check` also installs the pinned Playwright Chromium headless shell and runs browser smoke
+tests against the built `file://` viewer. Every committed synthetic fixture is loaded through the file picker;
+its displayed Overview totals are compared with `expected.json`, and each fixture with a tool step opens the
+Step inspector. These tests run in CI after the build and fixture guard.
+
 ## Normalised model
 
 ```ts
