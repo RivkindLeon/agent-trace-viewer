@@ -47,7 +47,7 @@ export function formatOverview(session: Session): string {
     `Turns: ${turns}`,
     `Tool calls: ${tools.length}`,
     `Tokens: input ${session.usage.input}, output ${session.usage.output}, cache read ${session.usage.cacheRead}, cache write ${session.usage.cacheWrite}${session.usage.reasoning === undefined ? '' : `, reasoning ${session.usage.reasoning}`}`,
-    ...(session.cost ? [`Cost: $${session.cost.usd.toFixed(4)}${session.cost.estimated ? ' (estimated)' : ''}`] : []),
+    ...(session.cost ? [`Cost: ${session.cost.estimated ? '~' : ''}$${session.cost.usd.toFixed(4)}`] : []),
     `Files changed: ${changedPaths.size}`,
     `Tool errors: ${tools.filter(step => step.tool?.isError).length}`,
     `Warnings: ${session.warnings.length}`,

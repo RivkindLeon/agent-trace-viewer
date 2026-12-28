@@ -5,6 +5,6 @@ test('core package entry point loads', async () => {
   const entry = await import('../src/index.ts');
   assert.deepEqual(Object.keys(entry).sort(), [
     'detectClaude', 'detectCodex', 'detectOpenClaw', 'detectSource',
-    'parseClaude', 'parseCodex', 'parseOpenClaw',
+    'estimateSessionCost', 'parseClaude', 'parseCodex', 'parseOpenClaw', 'prices',
   ]);
 });
