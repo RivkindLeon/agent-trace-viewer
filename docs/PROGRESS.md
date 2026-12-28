@@ -51,7 +51,7 @@ Done when: `atv ~/.claude/projects/<p>/` lists real sessions with sensible numbe
 
 - [x] M4.1 `packages/web` skeleton: esbuild bundle, drag-and-drop / file picker, parse in a Web Worker, Overview view (PR #27)
 - [x] M4.2 Timeline: virtualised rows, time axis, colour by kind, subagent lanes collapsible, failed tools marked (PR #28)
-- [ ] M4.3 Step inspector: side panel with full content, raw line numbers, truncation with "show all"
+- [x] M4.3 Step inspector: side panel with full content, raw line numbers, truncation with "show all" (PR #29)
 - [ ] M4.4 `atv open <file>`: serves the bundle on 127.0.0.1 with a random port and the session preloaded
 - [ ] M4.5 Playwright smoke: load each fixture, overview numbers equal `expected.json`, click a tool step, inspector opens
 - [ ] M4.6 No-network test: bundle contains no `fetch`/`XMLHttpRequest`/`WebSocket`; e2e asserts zero requests after load

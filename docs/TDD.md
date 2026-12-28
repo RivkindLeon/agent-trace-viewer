@@ -34,6 +34,11 @@ each subagent lane; lanes start collapsed and can be expanded without reordering
 source's explicit `isError` flag. The row shows kind, timestamp, a short content/tool preview, and tool
 duration when known; full content remains for the M4.3 inspector.
 
+For M4.3, selecting a timeline step opens a local side panel with the full step text (including thinking),
+formatted tool input, paired output, per-request usage, file touches, and source line numbers from `raw`.
+Tool output is limited to 4,000 characters initially and has a reversible "Show all" control. An unpaired tool
+shows that no result was recorded. The panel never inserts content as HTML.
+
 ## Normalised model
 
 ```ts
