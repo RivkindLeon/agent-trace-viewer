@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Session, Step } from '@agent-trace-viewer/core';
 import { stepPreview, timelineRows, visibleRange } from './timeline.ts';
+import { StepInspector } from './step-inspector.tsx';
 
 const clock = (at: string): string => {
   const date = Date.parse(at);
@@ -12,6 +13,7 @@ export function TimelineView({ session }: { session: Session }) {
     new Set(session.steps.map(step => step.lane).filter(lane => lane !== 'main')));
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(520);
+  const [selected, setSelected] = useState<Step | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => timelineRows(session, collapsed), [session, collapsed]);
   const range = visibleRange(rows.length, scrollTop, viewportHeight);
@@ -52,8 +54,9 @@ export function TimelineView({ session }: { session: Session }) {
           </button>
         </div>;
         const step = row.step;
-        return <div class={`timeline-row step-row kind-${step.kind} ${step.tool?.isError ? 'step-error' : ''}`}
-          role="listitem" key={`${step.id}-${range.start + index}`}>
+        return <div role="listitem" key={`${step.id}-${range.start + index}`}>
+          <button type="button" class={`timeline-row step-row kind-${step.kind} ${step.tool?.isError ? 'step-error' : ''}`}
+            aria-label={`Inspect ${step.kind} step at ${clock(step.at)}`} onClick={() => setSelected(step)}>
           <span class="step-clock">{clock(step.at)}</span>
           <span class="step-track"><span class="step-marker" style={{ left: `${row.offset}%` }} /></span>
           <span class="step-main"><span class="step-heading"><span class="kind-pill">{step.kind}</span>
@@ -61,9 +64,11 @@ export function TimelineView({ session }: { session: Session }) {
             {step.tool?.isError && <span class="failed-pill">Failed</span>}
             {step.durationMs !== undefined && <span class="step-duration">{step.durationMs.toLocaleString('en-US')} ms</span>}</span>
             <span class="step-preview">{stepPreview(step)}</span></span>
+          </button>
         </div>;
       })}
       <div style={{ height: range.bottom }} aria-hidden="true" />
     </div>
+    {selected && <StepInspector key={selected.id} step={selected} onClose={() => setSelected(null)} />}
   </section>;
 }
