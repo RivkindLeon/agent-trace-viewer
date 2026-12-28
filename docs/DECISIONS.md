@@ -34,6 +34,15 @@ project built by a nightly agent. Consequences: everything in the repo, includin
 public — the no-real-logs rule (D-004) matters even more; branch protection with a required CI check becomes
 available (PROGRESS M0.5).
 
+## D-007 — 2026-12-28 — Token chart context semantics
+
+Show one point for each normalized step carrying request usage. For Codex, `input` already includes cache
+tokens, so fresh input is `max(0, input - cacheRead - cacheWrite)`; for Claude Code and OpenClaw, `input` is
+fresh input. Per-request context is fresh input + cache read + cache write, excluding output. Cumulative tokens
+add these input categories and output once per recorded request. A mismatch between per-request increments and
+the session total is possible when a source exposes only cumulative usage; the chart does not invent missing
+request records. Compaction markers use their step positions and do not reset cumulative usage.
+
 ## Open questions
 
 - **Q-1** Final name (candidates: `tracelens`, `agentscope`, `replaykit`, `atv`) — needs an npm/GitHub name check. (Leon)

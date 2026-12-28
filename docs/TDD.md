@@ -55,6 +55,13 @@ Browser smoke records HTTP(S) requests while loading each fixture from `file://`
 checks that the preloaded loopback viewer makes no additional requests after its static assets have loaded,
 including after Timeline and inspector interaction.
 
+For M5.1, the Tokens & context tab uses hand-written SVG: stacked fresh-input/cache-read/cache-write/output
+bars per recorded request, a white context boundary (input categories only), a cumulative-token line, and
+vertical compaction markers. The x-axis follows normalized step order, so markers align with request steps even
+when timestamps are missing or equal. A readable table exposes exact values. If a source has no per-request
+usage, show an empty state without fabricating points from session totals. See D-007 for source-specific input
+semantics; unit tests cover the arithmetic and browser tests cover each synthetic fixture.
+
 ## Normalised model
 
 ```ts
