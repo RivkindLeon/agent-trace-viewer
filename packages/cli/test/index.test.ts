@@ -3,5 +3,7 @@ import { test } from 'node:test';
 
 test('cli package entry point loads', async () => {
   const entry = await import('../src/index.ts');
-  assert.deepEqual(Object.keys(entry).sort(), ['formatOverview', 'parseSessionFile', 'runCli']);
+  assert.deepEqual(Object.keys(entry).sort(), [
+    'formatDirectoryTable', 'formatOverview', 'listSessionDirectory', 'parseSessionFile', 'runCli',
+  ]);
 });

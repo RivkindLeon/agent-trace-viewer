@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import { detectSource, parseClaude, parseCodex, parseOpenClaw } from '@agent-trace-viewer/core';
 import type { Session } from '@agent-trace-viewer/core';
 
@@ -28,6 +29,10 @@ function duration(startedAt: string, endedAt: string): string {
   return `${seconds}s`;
 }
 
+function displayCost(session: Session): string {
+  return session.cost ? `${session.cost.estimated ? '~' : ''}$${session.cost.usd.toFixed(4)}` : '-';
+}
+
 /** Plain-text overview; cost estimation is added separately in M3.2. */
 export function formatOverview(session: Session): string {
   const turns = session.steps.filter(step => step.kind === 'user').length;
@@ -47,7 +52,7 @@ export function formatOverview(session: Session): string {
     `Turns: ${turns}`,
     `Tool calls: ${tools.length}`,
     `Tokens: input ${session.usage.input}, output ${session.usage.output}, cache read ${session.usage.cacheRead}, cache write ${session.usage.cacheWrite}${session.usage.reasoning === undefined ? '' : `, reasoning ${session.usage.reasoning}`}`,
-    ...(session.cost ? [`Cost: ${session.cost.estimated ? '~' : ''}$${session.cost.usd.toFixed(4)}`] : []),
+    ...(session.cost ? [`Cost: ${displayCost(session)}`] : []),
     `Files changed: ${changedPaths.size}`,
     `Tool errors: ${tools.filter(step => step.tool?.isError).length}`,
     `Warnings: ${session.warnings.length}`,
@@ -57,23 +62,75 @@ export function formatOverview(session: Session): string {
   return lines.join('\n') + '\n';
 }
 
+/** Parse direct JSONL files only; one unsupported or unreadable file does not hide other sessions. */
+export async function listSessionDirectory(path: string): Promise<{ sessions: Session[]; skipped: number }> {
+  const entries = (await readdir(path, { withFileTypes: true }))
+    .filter(entry => entry.isFile() && entry.name.endsWith('.jsonl'))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const sessions: Session[] = [];
+  let skipped = 0;
+  for (const entry of entries) {
+    try { sessions.push(await parseSessionFile(join(path, entry.name))); }
+    catch (error) {
+      if (error instanceof Error &&
+          (error.message === 'Unsupported session format' || 'code' in error)) skipped++;
+      else throw error;
+    }
+  }
+  return { sessions, skipped };
+}
+
+/** Compact, deterministic directory table, newest session first. Tokens show normalized input/output counters. */
+export function formatDirectoryTable(sessions: Session[]): string {
+  if (!sessions.length) return 'No supported session files found.\n';
+  const header = ['Date (UTC)', 'Source', 'Duration', 'Tokens in/out', 'Cost', 'Title'];
+  const widths = [16, 11, 10, 15, 11];
+  const row = (cells: string[]): string => cells.map((cell, index) =>
+    index < widths.length ? cell.padEnd(widths[index]!) : cell).join('  ').trimEnd();
+  const sorted = [...sessions].sort((a, b) => {
+    const time = (value: string): number => Number.isFinite(Date.parse(value)) ? Date.parse(value) : -Infinity;
+    return time(b.startedAt) - time(a.startedAt) || a.id.localeCompare(b.id);
+  });
+  const lines = sorted.map(session => {
+    const start = Date.parse(session.startedAt);
+    const date = Number.isFinite(start) ? new Date(start).toISOString().slice(0, 16).replace('T', ' ') : '-';
+    const title = session.title ?? '-';
+    return row([
+      date, sourceName[session.source], duration(session.startedAt, session.endedAt),
+      `${session.usage.input}/${session.usage.output}`, displayCost(session),
+      title.length > 40 ? title.slice(0, 39) + '…' : title,
+    ]);
+  });
+  return [row(header), ...lines, ''].join('\n');
+}
+
 export async function runCli(
   args: string[],
   stdout: (text: string) => void = text => process.stdout.write(text),
   stderr: (text: string) => void = text => process.stderr.write(text),
 ): Promise<number> {
   if (args.includes('--help') || args.includes('-h')) {
-    stdout('Usage: atv [--json] <session.jsonl>\n');
+    stdout('Usage: atv [--json] <session.jsonl|directory>\n');
     return 0;
   }
   const json = args.includes('--json');
   const paths = args.filter(arg => arg !== '--json');
   if (paths.length !== 1 || paths[0]!.startsWith('-')) {
-    stderr('Usage: atv [--json] <session.jsonl>\n');
+    stderr('Usage: atv [--json] <session.jsonl|directory>\n');
     return 1;
   }
   try {
-    const session = await parseSessionFile(paths[0]!);
+    const path = paths[0]!;
+    const info = await stat(path);
+    if (info.isDirectory()) {
+      if (json) throw new Error('--json requires a session file');
+      const { sessions, skipped } = await listSessionDirectory(path);
+      stdout(formatDirectoryTable(sessions));
+      if (skipped) stderr(`atv: skipped ${skipped} unreadable or unsupported JSONL file${skipped === 1 ? '' : 's'}\n`);
+      return 0;
+    }
+    if (!info.isFile()) throw new Error('Expected a session file or directory');
+    const session = await parseSessionFile(path);
     stdout(json ? JSON.stringify(session, null, 2) + '\n' : formatOverview(session));
     return 0;
   } catch (error) {
