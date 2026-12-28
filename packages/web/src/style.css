@@ -48,3 +48,41 @@ h3 { margin: 0 0 15px; font-size: 14px; letter-spacing: -.02em; }
 .outcome-card p { color: #bfc9dc; margin: 0; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 @media (max-width: 760px) { .shell { width: min(100% - 32px, 620px); } .topbar { height: 68px; } .hero { padding: 58px 0 30px; } .hero p { font-size: 15px; } .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .detail-grid { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .privacy-pill { font-size: 0; gap: 0; padding: 10px; } .privacy-dot { width: 8px; height: 8px; } .dropzone { padding: 27px 15px; } .section-heading { align-items: start; flex-direction: column; } .metric-card { padding: 17px; } .metric-card strong { font-size: 27px; } }
+.view-tabs { display: flex; gap: 5px; margin-top: 40px; border-bottom: 1px solid #ffffff25; }
+.view-tabs button { padding: 12px 19px; color: #9daac0; background: none; border: 0; border-bottom: 2px solid transparent; font-weight: 690; }
+.view-tabs button[aria-selected="true"] { color: #d7bcff; border-bottom-color: #b692f6; }
+.view-tabs button:focus-visible { outline: 2px solid #c9a9ff; outline-offset: -2px; }
+.view-tabs + .overview, .view-tabs + .timeline-section { margin-top: 28px; }
+.timeline-section { margin-top: 28px; }
+.timeline-count { color: #acb7d0; font-size: 13px; }
+.timeline-intro { color: #9daac0; font-size: 13px; margin: 13px 0 23px; }
+.timeline-axis { display: grid; grid-template-columns: 90px 140px 1fr; gap: 14px; align-items: center; padding: 0 17px 11px; color: #8393b0; font-size: 11px; font-variant-numeric: tabular-nums; }
+.axis-line { height: 2px; background: linear-gradient(90deg, #7d6ba2, #c0a3ff); border-radius: 2px; }
+.timeline-list { height: min(60vh, 560px); min-height: 270px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #ffffff1a; border-radius: 13px; background: #141d30; scrollbar-color: #53617f #141d30; }
+.timeline-row { height: 64px; display: grid; grid-template-columns: 90px 140px minmax(0, 1fr); align-items: center; gap: 14px; padding: 0 17px; border-bottom: 1px solid #ffffff0e; }
+.step-row { --kind-color: #a7b3c8; }
+.step-row.kind-user { --kind-color: #80aeff; }
+.step-row.kind-assistant { --kind-color: #bd9dff; }
+.step-row.kind-thinking { --kind-color: #e6b778; }
+.step-row.kind-tool { --kind-color: #73d5b9; }
+.step-row.kind-system { --kind-color: #a9bad5; }
+.step-row.kind-compaction { --kind-color: #d99ad1; }
+.step-row.kind-other { --kind-color: #aeb8bf; }
+.step-row.step-error { --kind-color: #f48b99; background: #68334020; }
+.step-clock { color: #94a1ba; font-size: 11px; font-variant-numeric: tabular-nums; }
+.step-track { position: relative; display: block; height: 2px; background: #4a5876; border-radius: 2px; }
+.step-marker { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--kind-color); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px #141d30; }
+.step-main { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+.step-heading { display: flex; align-items: center; gap: 8px; min-height: 16px; }
+.kind-pill { color: var(--kind-color); text-transform: capitalize; font-size: 11px; font-weight: 760; }
+.step-lane, .step-duration { color: #7788a4; font-size: 10px; }
+.failed-pill { color: #ffb7bf; font-size: 10px; font-weight: 800; }
+.step-preview { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #c9d2e4; font-size: 12px; }
+.lane-row { display: block; padding: 0; background: #202a443d; }
+.lane-toggle { width: 100%; height: 100%; display: flex; align-items: center; gap: 12px; padding: 0 19px; color: #c8b3f2; text-align: left; background: transparent; border: 0; font-weight: 700; }
+.lane-toggle:hover { background: #725e9b22; }
+.lane-toggle:focus-visible { outline: 2px solid #c9a9ff; outline-offset: -2px; }
+.lane-chevron { font-size: 16px; }
+.lane-toggle small { color: #8797b5; font-weight: 500; }
+@media (max-width: 760px) { .timeline-axis, .timeline-row { grid-template-columns: 74px 72px minmax(0, 1fr); gap: 10px; padding-left: 11px; padding-right: 11px; } .timeline-axis { font-size: 10px; } .step-lane, .step-duration { display: none; } }
+@media (max-width: 420px) { .timeline-axis, .timeline-row { grid-template-columns: 62px 56px minmax(0, 1fr); gap: 8px; } .step-clock { font-size: 9px; } .step-preview { font-size: 11px; } .timeline-count { display: none; } }
