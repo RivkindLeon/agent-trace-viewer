@@ -39,6 +39,12 @@ formatted tool input, paired output, per-request usage, file touches, and source
 Tool output is limited to 4,000 characters initially and has a reversible "Show all" control. An unpaired tool
 shows that no result was recorded. The panel never inserts content as HTML.
 
+For M4.4, `atv open <file>` parses the file once, binds a static server to `127.0.0.1` on a random port,
+prints its URL, and attempts to open the default browser. Only `/`, `/app.js`, and `/app.css` are served.
+The normalized session is placed in an inert JSON script tag in the HTML (with `<`, `>`, and `&` escaped);
+the viewer reads it on load without `fetch`. The server rejects non-loopback Host headers and sends a restrictive
+Content Security Policy. The process stays alive to serve the viewer until stopped.
+
 ## Normalised model
 
 ```ts
