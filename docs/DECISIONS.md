@@ -54,3 +54,8 @@ text. M5.6 can use the same pure analyzer for links and highlighted spans in the
 
 - **Q-1** Final name (candidates: `tracelens`, `agentscope`, `replaykit`, `atv`) — needs an npm/GitHub name check. (Leon)
 - **Q-3** Demo hosting: GitHub Pages vs the OpenClaw server behind Caddy. (Leon)
+
+## D-007 — 2026-12-29 — Nightly agent merges its own PRs (replaces D-005)
+
+Owner decision: the nightly `codex` agent works fully autonomously. It resolves questions itself (recorded here),
+fixes red CI, self-reviews and merges its own PRs once the merge gate in `PROCESS.md` is green. No human review.
