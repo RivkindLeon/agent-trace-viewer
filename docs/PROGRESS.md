@@ -62,7 +62,7 @@ Done when: Leon opens a real bad night of the `codex` agent and finds the stuck 
 
 - [x] M5.1 Tokens & context chart (SVG): input/cache/output per request, compaction markers ([PR #33](https://github.com/RivkindLeon/agent-trace-viewer/pull/33))
 - [x] M5.2 Files view with links to steps ([PR #34](https://github.com/RivkindLeon/agent-trace-viewer/pull/34))
-- [ ] M5.3 Tools view: calls, failures, total/median duration
+- [x] M5.3 Tools view: calls, failures, total/median duration ([PR #35](https://github.com/RivkindLeon/agent-trace-viewer/pull/35))
 - [ ] M5.4 Analyses `repeatedCommand`, `sameFailure` with fixtures `stuck-repeat`, `stuck-same-failure`
 - [ ] M5.5 Analyses `editRevert`, `longGap`, `contextPressure` with fixtures
 - [ ] M5.6 Stuck panel in the UI: findings list, click → timeline jumps and highlights the span
