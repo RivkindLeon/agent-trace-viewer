@@ -68,6 +68,12 @@ its touching steps in session order. A step link switches to Timeline, expands i
 scrolls to and highlights the virtualized row, and opens the Step inspector. No operation is inferred from raw
 tool text in the viewer; parser evidence remains authoritative.
 
+For M5.3, Tools groups normalized tool steps by exact tool name (empty names display as "Unknown tool") and
+sorts by call count descending, then name. A failure counts only when `tool.isError === true`. Total and median
+duration use only finite, non-negative recorded `durationMs` values; calls without a valid duration still count
+as calls and failures, but do not become zero-duration samples. Show the timed-call count and an unknown-duration
+marker when no valid sample exists. No duration or error is inferred from tool output text.
+
 ## Normalised model
 
 ```ts

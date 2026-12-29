@@ -140,3 +140,12 @@ h3 { margin: 0 0 15px; font-size: 14px; letter-spacing: -.02em; }
 .file-steps ol { margin: 0; padding-left: 21px; }
 .file-steps li { padding: 6px 0; color: #b7c5df; font-size: 12px; }
 .timeline-list button.step-row.step-focused { background: #8266bb38; box-shadow: inset 3px 0 #c9a9ff; }
+.tools-section { margin-top: 28px; }
+.tools-intro { color: #a7b3ca; font-size: 13px; line-height: 1.6; }
+.tools-table-wrap { max-width: 100%; overflow-x: auto; margin-top: 22px; border: 1px solid #ffffff1a; border-radius: 12px; background: #171f33; }
+.tools-table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+.tools-table th, .tools-table td { padding: 13px 15px; border-bottom: 1px solid #ffffff13; text-align: right; }
+.tools-table th:first-child { text-align: left; }
+.tools-table thead th { color: #b7c5df; }
+.tools-table tbody th { color: #d7dff0; font-weight: 650; }
+.tools-table tbody td { color: #d7dff0; font-variant-numeric: tabular-nums; }
