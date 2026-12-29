@@ -5,6 +5,7 @@ import { summarizeSession } from './index.ts';
 import { TimelineView } from './timeline-view.tsx';
 import { TokensView } from './tokens-view.tsx';
 import { FilesView } from './files-view.tsx';
+import { ToolsView } from './tools-view.tsx';
 import type { ParseRequest, ParseResponse } from './protocol.ts';
 import './style.css';
 
@@ -42,7 +43,7 @@ function App() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
-  const [view, setView] = useState<'overview' | 'timeline' | 'tokens' | 'files'>('overview');
+  const [view, setView] = useState<'overview' | 'timeline' | 'tokens' | 'files' | 'tools'>('overview');
   const [focusedStepId, setFocusedStepId] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const workerRef = useRef<Worker | null>(null);
@@ -130,6 +131,7 @@ function App() {
       <button type="button" role="tab" aria-selected={view === 'timeline'} onClick={() => setView('timeline')}>Timeline</button>
       <button type="button" role="tab" aria-selected={view === 'tokens'} onClick={() => setView('tokens')}>Tokens &amp; context</button>
       <button type="button" role="tab" aria-selected={view === 'files'} onClick={() => setView('files')}>Files</button>
+      <button type="button" role="tab" aria-selected={view === 'tools'} onClick={() => setView('tools')}>Tools</button>
     </div>}
     {overview && view === 'overview' && <section class="overview" role="tabpanel" aria-label="Session overview">
       <div class="section-heading">
@@ -165,6 +167,7 @@ function App() {
     {session && view === 'timeline' && <TimelineView session={session} focusedStepId={focusedStepId} />}
     {session && view === 'tokens' && <TokensView session={session} />}
     {session && view === 'files' && <FilesView session={session} onSelectStep={id => { setFocusedStepId(id); setView('timeline'); }} />}
+    {session && view === 'tools' && <ToolsView session={session} />}
   </main>;
 }
 

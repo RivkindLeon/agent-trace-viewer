@@ -47,6 +47,21 @@ test('every synthetic fixture loads in the browser with expected overview and to
           assert.equal(shown, `${expected.cost.estimated ? '~' : ''}$${expected.cost.usd.toFixed(4)}`, name);
         }
         const parsed = await parseSessionFile(resolve(directory, 'session.jsonl'));
+        await page.getByRole('tab', { name: 'Tools' }).click();
+        await page.getByRole('tabpanel', { name: 'Session tools' }).waitFor();
+        const toolSteps = parsed.steps.filter(step => step.kind === 'tool' && step.tool);
+        const toolNames = new Set(toolSteps.map(step => step.tool!.name || 'Unknown tool'));
+        assert.equal(await page.locator('.tools-table tbody tr').count(), toolNames.size, `${name} tool groups`);
+        if (toolSteps.length) {
+          const firstName = await page.locator('.tools-table tbody th').first().innerText();
+          const firstRow = page.locator('.tools-table tbody tr').first();
+          const matching = toolSteps.filter(step => (step.tool!.name || 'Unknown tool') === firstName);
+          assert.equal(await numeric(firstRow.locator('td').nth(0)), matching.length, `${name} tool calls`);
+          assert.equal(await numeric(firstRow.locator('td').nth(1)), matching.filter(step => step.tool!.isError === true).length,
+            `${name} tool failures`);
+          assert.equal(await numeric(firstRow.locator('td').nth(2)), matching.filter(step => step.durationMs !== undefined).length,
+            `${name} timed calls`);
+        }
         await page.getByRole('tab', { name: 'Tokens & context' }).click();
         await page.getByRole('tabpanel', { name: 'Tokens and context' }).waitFor();
         const requests = parsed.steps.filter(step => step.usage).length;
