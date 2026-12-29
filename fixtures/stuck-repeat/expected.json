@@ -1,0 +1,38 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:07.000Z",
+    "durationMs": 7000,
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 3,
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    }
+  },
+  "stepKinds": [
+    "user",
+    "tool",
+    "tool",
+    "tool",
+    "assistant"
+  ],
+  "findings": [
+    {
+      "kind": "repeated-command",
+      "stepIds": [
+        "repeat-call-1:0",
+        "repeat-call-2:0",
+        "repeat-call-3:0"
+      ],
+      "summary": "Bash repeated 3 times"
+    }
+  ]
+}

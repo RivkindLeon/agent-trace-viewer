@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture, makeOpenClawBasicFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture, makeOpenClawBasicFixture, makeStuckRepeatFixture, makeStuckSameFailureFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -111,3 +111,16 @@ test('openclaw-basic is reproducible and uses synthetic session-manager entries'
     ['user', 'thinking', 'tool', 'assistant', 'compaction']);
   assert.deepEqual(checkFixtures(resolve('fixtures')), []);
 });
+
+for (const [name, makeFixture] of [
+  ['stuck-repeat', makeStuckRepeatFixture], ['stuck-same-failure', makeStuckSameFailureFixture],
+] as const) {
+  test(`${name} is reproducible and carries an expected finding`, () => {
+    const fixture = makeFixture();
+    const directory = resolve('fixtures', name);
+    assert.equal(readFileSync(resolve(directory, 'session.jsonl'), 'utf8'), fixture.sessionJsonl);
+    assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
+    assert.equal(JSON.parse(fixture.expectedJson).findings.length, 1);
+    assert.deepEqual(checkFixtures(resolve('fixtures')), []);
+  });
+}

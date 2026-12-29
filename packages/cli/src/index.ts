@@ -1,6 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { detectSource, parseClaude, parseCodex, parseOpenClaw } from '@agent-trace-viewer/core';
+import { analyzeSession, detectSource, parseClaude, parseCodex, parseOpenClaw } from '@agent-trace-viewer/core';
 import type { Session } from '@agent-trace-viewer/core';
 import { openBrowser, startViewer } from './server.ts';
 
@@ -151,7 +151,7 @@ export async function runCli(
     }
     if (!info.isFile()) throw new Error('Expected a session file or directory');
     const session = await parseSessionFile(path);
-    stdout(json ? JSON.stringify(session, null, 2) + '\n' : formatOverview(session));
+    stdout(json ? JSON.stringify({ ...session, findings: analyzeSession(session) }, null, 2) + '\n' : formatOverview(session));
     return 0;
   } catch (error) {
     stderr(`atv: ${error instanceof Error ? error.message : 'Unable to read session'}\n`);

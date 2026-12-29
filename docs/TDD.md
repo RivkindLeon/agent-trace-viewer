@@ -255,6 +255,17 @@ Pure functions `Session → Finding[]`, each with thresholds in one config objec
 - `longGap` — no step for > 5 min while not waiting for the user.
 - `contextPressure` — per-request input tokens > 80 % of the model's window (window table in `core/models.ts`).
 
+For M5.4, `repeatedCommand` and `sameFailure` return findings with `{ kind, stepIds, summary }`.
+`stepIds` are in session order for the later UI span link; summaries contain the tool name and count, never
+raw input or error text. `analyzeSession` combines findings in first-step order. `repeatedCommand` compares
+exact tool names and canonical JSON inputs (object keys sorted, string line endings normalized and surrounding
+whitespace trimmed), with at least three matching calls whose first-to-last step-index distance is at most 20.
+It does not collapse internal whitespace, which could change a shell command's meaning. `sameFailure` requires
+an explicit `isError` flag and nonempty output, then compares lowercased output with paths, hex hashes, numbers,
+and whitespace normalized; it does not infer failures from text. `atv --json` adds a derived `findings` array to
+the normalized Session object. The parsers continue to return the base Session, and the web UI can run the same
+pure analyzer when the Stuck panel is implemented.
+
 ## Redaction (`core/redact.ts`)
 
 Applied to every string field on export. Patterns: common key prefixes (`sk-`, `ghp_`, `xox`, `AKIA`, …),

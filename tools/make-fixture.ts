@@ -242,6 +242,58 @@ export function makeClaudeBrokenFixture(): { sessionJsonl: string; expectedJson:
   };
 }
 
+export function makeStuckRepeatFixture(): { sessionJsonl: string; expectedJson: string } {
+  const zeroUsage = { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const records = [
+    { ...envelope('user', 0, 'repeat-prompt', null),
+      message: { role: 'user', content: 'Run the invented project tests.' } },
+    ...[1, 2, 3].flatMap(index => [
+      assistant(index * 2 - 1, `repeat-call-${index}`, 'repeat-prompt', [
+        { type: 'tool_use', id: `toolu_repeat_${index}`, name: 'Bash', input: { command: 'npm test' } },
+      ], zeroUsage),
+      result(index * 2, `repeat-result-${index}`, `repeat-call-${index}`, `toolu_repeat_${index}`, 'Test passed.'),
+    ]),
+    assistant(7, 'repeat-answer', 'repeat-prompt', [{ type: 'text', text: 'Tests passed.' }], zeroUsage),
+  ];
+  const expected = {
+    overview: { source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: at(7),
+      durationMs: 7000, models: [model], turns: 1, toolCalls: 3,
+      usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } },
+    stepKinds: ['user', 'tool', 'tool', 'tool', 'assistant'],
+    findings: [{ kind: 'repeated-command',
+      stepIds: ['repeat-call-1:0', 'repeat-call-2:0', 'repeat-call-3:0'], summary: 'Bash repeated 3 times' }],
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
+export function makeStuckSameFailureFixture(): { sessionJsonl: string; expectedJson: string } {
+  const zeroUsage = { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const records = [
+    { ...envelope('user', 0, 'failure-prompt', null),
+      message: { role: 'user', content: 'Try the invented project tests.' } },
+    ...[1, 2].flatMap(index => [
+      assistant(index * 2 - 1, `failure-call-${index}`, 'failure-prompt', [
+        { type: 'tool_use', id: `toolu_failure_${index}`, name: 'Bash',
+          input: { command: `npm test -- src/example-${index}.ts` } },
+      ], zeroUsage),
+      result(index * 2, `failure-result-${index}`, `failure-call-${index}`, `toolu_failure_${index}`,
+        `Test failed at /home/demo/project/src/example-${index}.ts line ${10 + index} hash ${index === 1 ? 'abc1234' : 'def5678'}`, true),
+    ]),
+    assistant(5, 'failure-answer', 'failure-prompt', [{ type: 'text', text: 'The tests still fail.' }], zeroUsage),
+  ];
+  const expected = {
+    overview: { source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: at(5),
+      durationMs: 5000, models: [model], turns: 1, toolCalls: 2,
+      usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } },
+    stepKinds: ['user', 'tool', 'tool', 'assistant'],
+    findings: [{ kind: 'same-failure',
+      stepIds: ['failure-call-1:0', 'failure-call-2:0'], summary: 'Bash failed 2 times with the same error' }],
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
 export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   const directory = resolve(root, 'claude-basic');
   const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -272,6 +324,17 @@ export function writeClaudeBrokenFixture(root = resolve('fixtures')): void {
   mkdirSync(directory, { recursive: true });
   writeFileSync(resolve(directory, 'session.jsonl'), sessionJsonl);
   writeFileSync(resolve(directory, 'expected.json'), expectedJson);
+}
+
+export function writeStuckFixtures(root = resolve('fixtures')): void {
+  for (const [name, fixture] of [
+    ['stuck-repeat', makeStuckRepeatFixture()], ['stuck-same-failure', makeStuckSameFailureFixture()],
+  ] as const) {
+    const directory = resolve(root, name);
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(resolve(directory, 'session.jsonl'), fixture.sessionJsonl);
+    writeFileSync(resolve(directory, 'expected.json'), fixture.expectedJson);
+  }
 }
 
 function codexRecord(type: string, second: number, payload: unknown) {
@@ -477,6 +540,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   writeClaudeSubagentFixture();
   writeClaudeFilesFixture();
   writeClaudeBrokenFixture();
+  writeStuckFixtures();
   writeCodexFixtures();
   writeOpenClawFixtures();
 }
