@@ -4,3 +4,5 @@ export { detectCodex, parseCodex } from './codex.ts';
 export { detectOpenClaw, parseOpenClaw } from './openclaw.ts';
 export { estimateSessionCost, prices } from './prices.ts';
 export { detectSource } from './detect.ts';
+export { analyzeSession, analysisThresholds, normalizeFailure, repeatedCommand, sameFailure } from './analyze/index.ts';
+export type { Finding } from './analyze/index.ts';

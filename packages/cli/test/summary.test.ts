@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { resolve } from 'node:path';
 import { formatOverview, parseSessionFile, runCli } from '../src/index.ts';
@@ -17,8 +18,21 @@ test('CLI parses all supported synthetic sources and emits normalized JSON', asy
     const code = await runCli(['--json', fixture(name)], text => { output += text; }, text => { error += text; });
     assert.equal(code, 0);
     assert.equal(error, '');
-    assert.deepEqual(JSON.parse(output), session);
-    assert.equal(output, JSON.stringify(session, null, 2) + '\n');
+    const { findings, ...parsed } = JSON.parse(output);
+    assert.deepEqual(parsed, session);
+    assert.deepEqual(findings, JSON.parse(readFileSync(resolve('fixtures', name, 'expected.json'), 'utf8')).findings);
+    assert.equal(output, JSON.stringify({ ...session, findings }, null, 2) + '\n');
+  }
+});
+
+test('CLI JSON includes the exact expected findings for every synthetic fixture', async () => {
+  const names = readdirSync(resolve('fixtures'), { withFileTypes: true })
+    .filter(entry => entry.isDirectory()).map(entry => entry.name);
+  for (const name of names) {
+    let output = '';
+    assert.equal(await runCli(['--json', fixture(name)], text => { output += text; }), 0);
+    const expected = JSON.parse(readFileSync(resolve('fixtures', name, 'expected.json'), 'utf8'));
+    assert.deepEqual(JSON.parse(output).findings, expected.findings);
   }
 });
 

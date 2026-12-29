@@ -43,6 +43,13 @@ add these input categories and output once per recorded request. A mismatch betw
 the session total is possible when a source exposes only cumulative usage; the chart does not invent missing
 request records. Compaction markers use their step positions and do not reset cumulative usage.
 
+## D-008 — 2026-12-29 — Derived findings in CLI JSON
+
+M5.4 findings are computed from normalized steps rather than stored by parsers. The CLI's `--json` object
+includes a derived `findings` array so synthetic fixtures can verify detection end to end; parsers keep their
+base Session contract. Each finding holds ordered step IDs and a summary without raw command inputs or error
+text. M5.6 can use the same pure analyzer for links and highlighted spans in the viewer.
+
 ## Open questions
 
 - **Q-1** Final name (candidates: `tracelens`, `agentscope`, `replaykit`, `atv`) — needs an npm/GitHub name check. (Leon)

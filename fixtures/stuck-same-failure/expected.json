@@ -1,0 +1,36 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:05.000Z",
+    "durationMs": 5000,
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 2,
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    }
+  },
+  "stepKinds": [
+    "user",
+    "tool",
+    "tool",
+    "assistant"
+  ],
+  "findings": [
+    {
+      "kind": "same-failure",
+      "stepIds": [
+        "failure-call-1:0",
+        "failure-call-2:0"
+      ],
+      "summary": "Bash failed 2 times with the same error"
+    }
+  ]
+}
