@@ -88,6 +88,9 @@ Done when: Claude exports a real session, greps the HTML for the user's name, ho
       no live demo URL was available. M7.4 proceeded independently.
 - [x] M7.4 README: what/why, 20-second GIF, install, privacy section, supported formats ([PR #47](https://github.com/RivkindLeon/agent-trace-viewer/pull/47))
 - [ ] M7.5 `npm publish` dry run; publish (Leon)
+      2026-12-30: initial dry run from `packages/cli` omitted both bins and the private workspace dependency;
+      `npm whoami` returned ENEEDAUTH. A standalone release package and install smoke test are in PR #48.
+      Publication remains pending registry authentication and a final self-review; do not publish the workspace package.
 - [ ] M7.6 Launch post draft: "What I learned reading 100 nights of my coding agent" (Claude drafts, Leon edits)
 
 Done when: the demo link works on Leon's phone; `npx <name> <file>` works on a clean machine.
