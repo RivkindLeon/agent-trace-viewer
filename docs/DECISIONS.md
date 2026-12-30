@@ -90,3 +90,11 @@ On 2026-12-30, the npm registry returned 404 for `agent-log-lens`, while `tracel
 availability is not a reservation, so M7.5 must recheck before publishing. Keep the existing repository URL,
 internal workspace package scope, and `atv` command stable; add `agent-log-lens` as a CLI bin alias. This
 avoids breaking current users or changing repository settings while making the launch name concrete.
+
+## D-013 — 2026-12-30 — Publish a standalone CLI bundle, not the workspace package
+
+The private `packages/cli` workspace is for development, not the npm artifact: its initial dry run removed
+both executable bins and omitted the private core dependency. Build a separate `release/` package with a
+bundled Node 26 CLI and the static viewer assets, then check its tarball and installed command on a clean
+temporary prefix. Keep `release/` generated and ignored. Version 0.1.0 is a reversible pre-release default;
+actual npm publication remains pending registry authentication and a final self-review.
