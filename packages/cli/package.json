@@ -1,10 +1,11 @@
 {
-  "name": "@agent-trace-viewer/cli",
+  "name": "agent-log-lens",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "bin": {
-    "atv": "./bin/atv.ts"
+    "atv": "./bin/atv.ts",
+    "agent-log-lens": "./bin/atv.ts"
   },
   "exports": "./src/index.ts"
 }

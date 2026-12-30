@@ -80,7 +80,7 @@ Done when: Claude exports a real session, greps the HTML for the user's name, ho
 
 ## M7 — Public launch
 
-- [ ] M7.1 Final name, npm package name check (Leon)
+- [x] M7.1 Final name, npm package name check (Leon) ([PR #45](https://github.com/RivkindLeon/agent-trace-viewer/pull/45))
 - [ ] M7.2 Demo site: build `dist/` with 3 bundled synthetic samples (good run, looping run, subagents); mobile layout
 - [ ] M7.3 Deploy demo (static hosting decision — Leon), link in README
 - [ ] M7.4 README: what/why, 20-second GIF, install, privacy section, supported formats

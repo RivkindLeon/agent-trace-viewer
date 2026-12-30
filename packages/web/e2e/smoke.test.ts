@@ -29,6 +29,8 @@ test('every synthetic fixture loads in the browser with expected overview and to
       });
       try {
         await page.goto(pathToFileURL(resolve('dist/index.html')).href);
+        assert.equal(await page.title(), 'Agent Log Lens');
+        assert.match(await page.locator('.brand').innerText(), /Agent Log Lens/);
         await page.locator('input[type="file"]').setInputFiles(resolve(directory, 'session.jsonl'));
         await page.getByRole('tabpanel', { name: 'Session overview' }).waitFor();
         assert.equal(await page.locator('.source-tag').innerText(), sourceLabel[expected.source as keyof typeof sourceLabel], name);

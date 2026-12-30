@@ -1,4 +1,4 @@
-# Agent Trace Viewer — Technical Design
+# Agent Log Lens — Technical Design
 
 ## Stack
 

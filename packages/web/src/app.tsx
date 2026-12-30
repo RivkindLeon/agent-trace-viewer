@@ -109,7 +109,7 @@ function App() {
   const findings = useMemo(() => session && view === 'stuck' ? analyzeSession(session) : [], [session, view]);
   return <main class="shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>Agent Trace Viewer</span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>Agent Log Lens</span></div>
       <span class="privacy-pill"><span class="privacy-dot" /> Local & private</span>
     </header>
     <section class="hero">
