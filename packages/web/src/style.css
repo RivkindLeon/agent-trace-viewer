@@ -140,6 +140,18 @@ h3 { margin: 0 0 15px; font-size: 14px; letter-spacing: -.02em; }
 .file-steps ol { margin: 0; padding-left: 21px; }
 .file-steps li { padding: 6px 0; color: #b7c5df; font-size: 12px; }
 .timeline-list button.step-row.step-focused { background: #8266bb38; box-shadow: inset 3px 0 #c9a9ff; }
+.timeline-list button.step-row.step-in-finding { background: #b6823540; box-shadow: inset 3px 0 #e9b86b; }
+.timeline-list button.step-row.step-focused.step-in-finding { background: #aa7b544d; box-shadow: inset 3px 0 #c9a9ff; }
+.stuck-section { margin-top: 28px; }
+.stuck-intro { color: #a7b3ca; font-size: 13px; line-height: 1.6; }
+.finding-list { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
+.finding-list li { min-width: 0; }
+.finding-link { width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 19px 22px; color: #e2e8f4; text-align: left; background: #171f33; border: 1px solid #ffffff1a; border-radius: 12px; }
+.finding-link:hover { background: #222c43; border-color: #b692f680; }
+.finding-link:focus-visible { outline: 2px solid #c9a9ff; outline-offset: 3px; }
+.finding-kind { color: #e2bc82; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.finding-summary { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.finding-meta { color: #a9b5ca; font-size: 12px; }
 .tools-section { margin-top: 28px; }
 .tools-intro { color: #a7b3ca; font-size: 13px; line-height: 1.6; }
 .tools-table-wrap { max-width: 100%; overflow-x: auto; margin-top: 22px; border: 1px solid #ffffff1a; border-radius: 12px; background: #171f33; }

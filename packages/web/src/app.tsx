@@ -1,11 +1,14 @@
 import { render } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { analyzeSession } from '@agent-trace-viewer/core';
 import type { Session } from '@agent-trace-viewer/core';
 import { summarizeSession } from './index.ts';
 import { TimelineView } from './timeline-view.tsx';
 import { TokensView } from './tokens-view.tsx';
 import { FilesView } from './files-view.tsx';
 import { ToolsView } from './tools-view.tsx';
+import { StuckView } from './stuck-view.tsx';
+import { findingSpanStepIds } from './stuck.ts';
 import type { ParseRequest, ParseResponse } from './protocol.ts';
 import './style.css';
 
@@ -43,8 +46,9 @@ function App() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
-  const [view, setView] = useState<'overview' | 'timeline' | 'tokens' | 'files' | 'tools'>('overview');
+  const [view, setView] = useState<'overview' | 'timeline' | 'tokens' | 'files' | 'tools' | 'stuck'>('overview');
   const [focusedStepId, setFocusedStepId] = useState<string | null>(null);
+  const [highlightedStepIds, setHighlightedStepIds] = useState<string[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const requestId = useRef(0);
@@ -84,6 +88,7 @@ function App() {
     setSession(null);
     setView('overview');
     setFocusedStepId(null);
+    setHighlightedStepIds([]);
     setError('');
     setStatus('Reading local file…');
     try {
@@ -101,6 +106,7 @@ function App() {
   };
 
   const overview = session ? summarizeSession(session) : null;
+  const findings = useMemo(() => session && view === 'stuck' ? analyzeSession(session) : [], [session, view]);
   return <main class="shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>Agent Trace Viewer</span></div>
@@ -128,10 +134,13 @@ function App() {
     {error && <p class="error" role="alert">{error}</p>}
     {session && <div class="view-tabs" role="tablist" aria-label="Session views">
       <button type="button" role="tab" aria-selected={view === 'overview'} onClick={() => setView('overview')}>Overview</button>
-      <button type="button" role="tab" aria-selected={view === 'timeline'} onClick={() => setView('timeline')}>Timeline</button>
+      <button type="button" role="tab" aria-selected={view === 'timeline'} onClick={() => {
+        setFocusedStepId(null); setHighlightedStepIds([]); setView('timeline');
+      }}>Timeline</button>
       <button type="button" role="tab" aria-selected={view === 'tokens'} onClick={() => setView('tokens')}>Tokens &amp; context</button>
       <button type="button" role="tab" aria-selected={view === 'files'} onClick={() => setView('files')}>Files</button>
       <button type="button" role="tab" aria-selected={view === 'tools'} onClick={() => setView('tools')}>Tools</button>
+      <button type="button" role="tab" aria-selected={view === 'stuck'} onClick={() => setView('stuck')}>Stuck</button>
     </div>}
     {overview && view === 'overview' && <section class="overview" role="tabpanel" aria-label="Session overview">
       <div class="section-heading">
@@ -164,10 +173,20 @@ function App() {
       </div>
       {overview.outcome && <div class="outcome-card"><h3>Last answer</h3><p>{overview.outcome.slice(0, 500)}{overview.outcome.length > 500 ? '…' : ''}</p></div>}
     </section>}
-    {session && view === 'timeline' && <TimelineView session={session} focusedStepId={focusedStepId} />}
+    {session && view === 'timeline' && <TimelineView session={session} focusedStepId={focusedStepId}
+      highlightedStepIds={highlightedStepIds} />}
     {session && view === 'tokens' && <TokensView session={session} />}
-    {session && view === 'files' && <FilesView session={session} onSelectStep={id => { setFocusedStepId(id); setView('timeline'); }} />}
+    {session && view === 'files' && <FilesView session={session} onSelectStep={id => {
+      setFocusedStepId(id); setHighlightedStepIds([]); setView('timeline');
+    }} />}
     {session && view === 'tools' && <ToolsView session={session} />}
+    {session && view === 'stuck' && <StuckView findings={findings} onSelectFinding={finding => {
+      const span = findingSpanStepIds(session, finding);
+      if (!span.length) return;
+      setFocusedStepId(span[0]!);
+      setHighlightedStepIds(span);
+      setView('timeline');
+    }} />}
   </main>;
 }
 

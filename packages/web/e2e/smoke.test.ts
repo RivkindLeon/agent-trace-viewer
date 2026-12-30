@@ -81,6 +81,23 @@ test('every synthetic fixture loads in the browser with expected overview and to
           assert.equal(await page.locator('.step-focused').count(), 1);
           await page.getByRole('button', { name: 'Close step inspector' }).click();
         }
+        await page.getByRole('tab', { name: 'Stuck' }).click();
+        await page.getByRole('tabpanel', { name: 'Session findings' }).waitFor();
+        const findings = JSON.parse(await readFile(resolve(directory, 'expected.json'), 'utf8')).findings;
+        assert.equal(await page.locator('.finding-link').count(), findings.length, `${name} findings`);
+        if (findings.length) {
+          assert.match(await page.locator('.finding-link').first().innerText(), new RegExp(findings[0].summary));
+          await page.locator('.finding-link').first().click();
+          assert.equal(await page.getByRole('tab', { name: 'Timeline' }).getAttribute('aria-selected'), 'true');
+          assert.equal(await page.getByRole('dialog').count(), 0);
+          assert.equal(await page.locator('.step-in-finding').count(), findings[0].stepIds.length,
+            `${name} highlighted finding steps`);
+          await page.locator('.step-in-finding').first().click();
+          await page.getByRole('dialog').waitFor();
+          await page.getByRole('button', { name: 'Close step inspector' }).click();
+        } else {
+          assert.match(await page.getByRole('tabpanel', { name: 'Session findings' }).innerText(), /No stuck patterns/);
+        }
         await page.getByRole('tab', { name: 'Timeline' }).click();
         const lanes = page.locator('.lane-toggle');
         for (let index = 0, count = await lanes.count(); index < count; index++) {
