@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { parseSessionFile, startViewer } from '../../cli/src/index.ts';
+import { makePerformanceSession } from '../../../tools/make-fixture.ts';
 
 const sourceLabel = {
   'claude-code': 'Claude Code', codex: 'Codex CLI', openclaw: 'OpenClaw', unknown: 'Unknown',
@@ -138,4 +139,29 @@ test('preloaded loopback viewer makes no requests after its static assets load',
     server.closeAllConnections();
     await new Promise<void>((resolveClose, reject) => server.close(error => error ? reject(error) : resolveClose()));
   }
+});
+
+test('a 5 MB synthetic timeline keeps a bounded DOM and updates promptly when scrolling', async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  try {
+    await page.goto(pathToFileURL(resolve('dist/index.html')).href);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'synthetic-performance.jsonl', mimeType: 'application/json',
+      buffer: Buffer.from(makePerformanceSession()),
+    });
+    await page.getByRole('tabpanel', { name: 'Session overview' }).waitFor({ timeout: 20_000 });
+    await page.getByRole('tab', { name: 'Timeline' }).click();
+    const list = page.getByRole('list', { name: 'Timeline steps' });
+    assert.ok(await list.locator('.step-row').count() <= 30);
+
+    await list.evaluate(element => { element.scrollTop = 5_000 * 64; });
+    await page.waitForFunction(() => /unit-(?:499[0-9]|500[0-9])/.test(
+      document.querySelector('.timeline-list .step-row')?.textContent ?? ''), null, { timeout: 3_000 });
+    assert.ok(await list.locator('.step-row').count() <= 30);
+
+    await list.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    await page.locator('.timeline-list .step-row.kind-assistant').waitFor({ timeout: 3_000 });
+    assert.ok(await list.locator('.step-row').count() <= 30);
+  } finally { await page.close(); await browser.close(); }
 });

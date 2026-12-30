@@ -71,7 +71,7 @@ export function TimelineView({ session, focusedStepId = null, highlightedStepIds
     <p class="timeline-intro">Follow the run from prompt to answer. Subagent lanes start collapsed.</p>
     <div class="timeline-axis"><span>{clock(session.startedAt)}</span><div class="axis-line" /><span>{clock(session.endedAt)}</span></div>
     <div class="timeline-list" ref={scroller} onScroll={event => setScrollTop(event.currentTarget.scrollTop)} role="list" aria-label="Timeline steps">
-      <div style={{ height: range.top }} aria-hidden="true" />
+      <div style={{ height: `${range.top}px` }} aria-hidden="true" />
       {rows.slice(range.start, range.end).map((row, index) => {
         if (row.kind === 'lane') return <div class="timeline-row lane-row" role="listitem" key={`lane-${row.lane}`}>
           <button type="button" class="lane-toggle" aria-expanded={!collapsed.has(row.lane)} onClick={() => toggleLane(row.lane)}>
@@ -94,7 +94,7 @@ export function TimelineView({ session, focusedStepId = null, highlightedStepIds
           </button>
         </div>;
       })}
-      <div style={{ height: range.bottom }} aria-hidden="true" />
+      <div style={{ height: `${range.bottom}px` }} aria-hidden="true" />
     </div>
     {selected && <StepInspector key={selected.id} step={selected} onClose={() => setSelected(null)} />}
   </section>;
