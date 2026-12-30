@@ -329,6 +329,11 @@ uses a restrictive meta Content Security Policy allowing only its inline assets 
 `connect-src 'none'`. The output is created with mode `0600` on POSIX. M6.3 verifies the file in a browser
 and checks planted secrets are absent.
 
+For M6.3, the browser test exports the generated redaction fixture, reads the HTML to assert every planted
+marker is absent, opens it via `file://` in Chromium, checks the preloaded overview and a redacted user step in
+the inspector, and records requests during load and interaction. Any HTTP(S) or WebSocket request, page error,
+or external JS/CSS asset fails the test.
+
 ## Fixtures
 
 - **Never commit real logs.** Fixtures are produced by `tools/make-fixture.ts` from small hand-written
