@@ -33,7 +33,8 @@ test('every synthetic fixture loads in the browser with expected overview and to
         assert.equal(await page.locator('.source-tag').innerText(), sourceLabel[expected.source as keyof typeof sourceLabel], name);
         assert.equal(await page.locator('.session-meta span').first().innerText(), expected.id, name);
         if (expected.title) assert.equal(await page.locator('.overview h2').innerText(), expected.title, name);
-        assert.equal(await page.locator('.metric-card').nth(0).locator('strong').innerText(), `${expected.durationMs / 1000}s`, name);
+        assert.equal(await page.locator('.metric-card').nth(0).locator('strong').innerText(),
+          expected.displayDuration ?? `${expected.durationMs / 1000}s`, name);
         assert.equal(await numeric(page.locator('.metric-card').nth(1).locator('strong')), expected.turns, name);
         assert.equal(await numeric(page.locator('.metric-card').nth(2).locator('strong')), expected.toolCalls, name);
         const counters = page.locator('.detail-card').first().locator('.usage-row strong');

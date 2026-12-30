@@ -266,6 +266,18 @@ and whitespace normalized; it does not infer failures from text. `atv --json` ad
 the normalized Session object. The parsers continue to return the base Session, and the web UI can run the same
 pure analyzer when the Stuck panel is implemented.
 
+For M5.5, `editRevert` examines successful, paired Claude Code `Edit` and `MultiEdit` replacements with an
+authoritative normalized `edit` file touch. A later replacement in the same exact path reverts an earlier one
+when its `new_string` equals the earlier `old_string`; incomplete or failed edits, `Write` operations, and
+patch hunks without explicit replacement strings are not guessed. `longGap` compares adjacent normalized steps
+and reports strictly more than five minutes without a recorded step, subtracting known tool duration and
+excluding gaps after an assistant text step (waiting for the next user). Invalid timestamps are ignored.
+`contextPressure` examines only per-request `Step.usage` when the session has exactly one model in the known
+window table. Codex `input` already includes cache tokens; Claude Code and OpenClaw context is
+`input + cacheRead + cacheWrite` (D-007). Flag strictly more than 80% of the window, not equality; unknown and
+mixed models are omitted instead of guessed. All three analyses return `{ kind, stepIds, summary }` findings
+with no input text or paths in the summary.
+
 ## Redaction (`core/redact.ts`)
 
 Applied to every string field on export. Patterns: common key prefixes (`sk-`, `ghp_`, `xox`, `AKIA`, …),
