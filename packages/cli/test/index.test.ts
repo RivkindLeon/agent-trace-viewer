@@ -5,6 +5,6 @@ test('cli package entry point loads', async () => {
   const entry = await import('../src/index.ts');
   assert.deepEqual(Object.keys(entry).sort(), [
     'embedSession', 'formatDirectoryTable', 'formatOverview', 'listSessionDirectory',
-    'parseSessionFile', 'runCli', 'startViewer',
+    'parseSessionFile', 'renderExportHtml', 'runCli', 'startViewer',
   ]);
 });
