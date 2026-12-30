@@ -1,6 +1,7 @@
-# Agent Trace Viewer — Product Requirements
+# Agent Log Lens — Product Requirements
 
-Working name: **agent-trace-viewer** (`atv`). Final name is an open decision (see `DECISIONS.md`, Q-1).
+Final product and npm package name: **Agent Log Lens** (`agent-log-lens`). The existing `atv` CLI alias remains
+supported. See `DECISIONS.md`, D-012.
 
 ## Problem
 

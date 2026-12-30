@@ -81,3 +81,12 @@ partial disclosure of opaque tool inputs. The report counts replacements by cate
 `--confirm-unredacted` in the same invocation; there is no interactive prompt, so scripted use remains explicit.
 Exports use exclusive creation and refuse to replace any existing file, including the source log. The redaction
 report prints category counts only. This chooses a reversible safe default without blocking local sharing.
+
+## D-012 — 2026-12-30 — Final name: Agent Log Lens (answers Q-1)
+
+Use **Agent Log Lens** as the public product name and `agent-log-lens` as the intended unscoped npm package.
+On 2026-12-30, the npm registry returned 404 for `agent-log-lens`, while `tracelens`, `agentscope`, `atv`, and
+`agent-trace-viewer` were occupied. A GitHub repository-name search found no exact `agent-log-lens` match;
+availability is not a reservation, so M7.5 must recheck before publishing. Keep the existing repository URL,
+internal workspace package scope, and `atv` command stable; add `agent-log-lens` as a CLI bin alias. This
+avoids breaking current users or changing repository settings while making the launch name concrete.

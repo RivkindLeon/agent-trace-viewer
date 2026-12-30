@@ -74,6 +74,11 @@ test('CLI uses an executable bin and gives concise errors for bad arguments or f
   assert.match(run.stdout, /^Source: Claude Code\n/);
   assert.equal(run.stderr, '');
 
+  const namedRun = spawnSync(resolve('node_modules/.bin/agent-log-lens'), [fixture('claude-basic')], { encoding: 'utf8' });
+  assert.equal(namedRun.status, 0);
+  assert.equal(namedRun.stdout, run.stdout);
+  assert.equal(namedRun.stderr, '');
+
   let output = '';
   let error = '';
   assert.equal(await runCli([], text => { output += text; }, text => { error += text; }), 1);
