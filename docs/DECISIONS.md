@@ -59,3 +59,11 @@ text. M5.6 can use the same pure analyzer for links and highlighted spans in the
 
 Owner decision: the nightly `codex` agent works fully autonomously. It resolves questions itself (recorded here),
 fixes red CI, self-reviews and merges its own PRs once the merge gate in `PROCESS.md` is green. No human review.
+
+## D-009 — 2026-12-30 — Conservative evidence for M5.5 findings
+
+Detect edit reversions only from explicit successful replacement strings on normalized edit steps, not inferred
+patch text or a file's final state. Do not label ordinary user wait or accounted tool execution as a long gap.
+When a request's model cannot be identified uniquely from the normalized session, omit context-pressure findings
+rather than assign an arbitrary context window. The first window table includes only model IDs verified against
+official provider documentation on 2026-12-30; unknown models produce no pressure finding.

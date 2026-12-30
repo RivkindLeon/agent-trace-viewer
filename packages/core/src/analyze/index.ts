@@ -1,7 +1,8 @@
 import type { Session, Step } from '../model.ts';
+import { modelWindows } from '../models.ts';
 
 export type Finding = {
-  kind: 'repeated-command' | 'same-failure';
+  kind: 'repeated-command' | 'same-failure' | 'edit-revert' | 'long-gap' | 'context-pressure';
   stepIds: string[];
   summary: string;
 };
@@ -9,6 +10,8 @@ export type Finding = {
 export const analysisThresholds = {
   repeatedCommand: { minCount: 3, withinSteps: 20 },
   sameFailure: { minCount: 2 },
+  longGap: { minMs: 5 * 60_000 },
+  contextPressure: { fraction: 0.8 },
 } as const;
 
 function normalizedInput(value: unknown): string | undefined {
@@ -83,8 +86,81 @@ export function sameFailure(session: Session): Finding[] {
       summary: `${group[0]!.tool!.name} failed ${group.length} times with the same error` }));
 }
 
+type Edit = { step: Step; path: string; oldText: string; newText: string };
+
+/** Use explicit, successful Claude Edit/MultiEdit replacements only; a patch hunk lacks this contract. */
+function edits(step: Step): Edit[] {
+  if (step.kind !== 'tool' || !step.tool || step.tool.isError === true ||
+      step.tool.output === undefined || !['Edit', 'MultiEdit'].includes(step.tool.name)) return [];
+  const input = step.tool.input;
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return [];
+  const fields = input as Record<string, unknown>;
+  const path = fields.file_path;
+  if (typeof path !== 'string' || !step.files?.some(file => file.path === path && file.op === 'edit')) return [];
+  const replacements = step.tool.name === 'MultiEdit' ? fields.edits : [fields];
+  if (!Array.isArray(replacements)) return [];
+  return replacements.flatMap(replacement => {
+    if (!replacement || typeof replacement !== 'object' || Array.isArray(replacement)) return [];
+    const pair = replacement as Record<string, unknown>;
+    return typeof pair.old_string === 'string' && pair.old_string.length > 0 &&
+      typeof pair.new_string === 'string' && pair.new_string.length > 0 && pair.old_string !== pair.new_string
+      ? [{ step, path, oldText: pair.old_string, newText: pair.new_string }] : [];
+  });
+}
+
+/** A later replacement that restores an earlier old string in the same file. */
+export function editRevert(session: Session): Finding[] {
+  const previous = new Map<string, Map<string, Edit>>();
+  const findings: Finding[] = [];
+  for (const step of session.steps) for (const edit of edits(step)) {
+    const history = previous.get(edit.path) ?? new Map<string, Edit>();
+    const original = history.get(edit.newText);
+    if (original && original.step.id !== step.id) findings.push({ kind: 'edit-revert', stepIds: [original.step.id, step.id],
+      summary: 'An earlier edit was reverted' });
+    if (!history.has(edit.oldText)) history.set(edit.oldText, edit);
+    previous.set(edit.path, history);
+  }
+  return findings;
+}
+
+/** Flag unexplained gaps between recorded steps, excluding time spent waiting for a user. */
+export function longGap(session: Session): Finding[] {
+  const findings: Finding[] = [];
+  for (let index = 1; index < session.steps.length; index++) {
+    const before = session.steps[index - 1]!;
+    const after = session.steps[index]!;
+    if (before.kind === 'assistant') continue;
+    const start = Date.parse(before.at);
+    const end = Date.parse(after.at);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
+    const occupied = before.kind === 'tool' && Number.isFinite(before.durationMs) && before.durationMs! > 0
+      ? before.durationMs! : 0;
+    const gap = end - start - occupied;
+    if (gap > analysisThresholds.longGap.minMs) findings.push({ kind: 'long-gap',
+      stepIds: [before.id, after.id], summary: `No recorded step for ${Math.round(gap / 60_000)} minutes` });
+  }
+  return findings;
+}
+
+/** Only a single, known session model can be assigned to per-request usage without guessing. */
+export function contextPressure(session: Session): Finding[] {
+  if (session.models.length !== 1) return [];
+  const window = modelWindows[session.models[0]!];
+  if (!window) return [];
+  return session.steps.flatMap(step => {
+    if (!step.usage) return [];
+    const { input, cacheRead, cacheWrite } = step.usage;
+    if (![input, cacheRead, cacheWrite].every(value => Number.isFinite(value) && value >= 0)) return [];
+    const context = session.source === 'codex' ? input : input + cacheRead + cacheWrite;
+    return context > window * analysisThresholds.contextPressure.fraction
+      ? [{ kind: 'context-pressure' as const, stepIds: [step.id],
+        summary: 'Request context exceeded 80% of the model window' }] : [];
+  });
+}
+
 export function analyzeSession(session: Session): Finding[] {
   const order = new Map(session.steps.map((step, index) => [step.id, index]));
-  return [...repeatedCommand(session), ...sameFailure(session)]
+  return [...repeatedCommand(session), ...sameFailure(session), ...editRevert(session),
+    ...longGap(session), ...contextPressure(session)]
     .sort((a, b) => (order.get(a.stepIds[0]!) ?? 0) - (order.get(b.stepIds[0]!) ?? 0) || a.kind.localeCompare(b.kind));
 }

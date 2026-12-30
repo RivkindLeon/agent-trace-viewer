@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture, makeOpenClawBasicFixture, makeStuckRepeatFixture, makeStuckSameFailureFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture, makeOpenClawBasicFixture, makeStuckContextPressureFixture, makeStuckEditRevertFixture, makeStuckLongGapFixture, makeStuckRepeatFixture, makeStuckSameFailureFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -114,6 +114,8 @@ test('openclaw-basic is reproducible and uses synthetic session-manager entries'
 
 for (const [name, makeFixture] of [
   ['stuck-repeat', makeStuckRepeatFixture], ['stuck-same-failure', makeStuckSameFailureFixture],
+  ['stuck-edit-revert', makeStuckEditRevertFixture], ['stuck-long-gap', makeStuckLongGapFixture],
+  ['stuck-context-pressure', makeStuckContextPressureFixture],
 ] as const) {
   test(`${name} is reproducible and carries an expected finding`, () => {
     const fixture = makeFixture();

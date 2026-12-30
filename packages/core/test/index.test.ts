@@ -4,9 +4,9 @@ import { test } from 'node:test';
 test('core package entry point loads', async () => {
   const entry = await import('../src/index.ts');
   assert.deepEqual(Object.keys(entry).sort(), [
-    'analysisThresholds', 'analyzeSession',
+    'analysisThresholds', 'analyzeSession', 'contextPressure',
     'detectClaude', 'detectCodex', 'detectOpenClaw', 'detectSource',
-    'estimateSessionCost', 'normalizeFailure', 'parseClaude', 'parseCodex', 'parseOpenClaw', 'prices',
-    'repeatedCommand', 'sameFailure',
+    'editRevert', 'estimateSessionCost', 'longGap', 'modelWindows', 'normalizeFailure',
+    'parseClaude', 'parseCodex', 'parseOpenClaw', 'prices', 'repeatedCommand', 'sameFailure',
   ]);
 });

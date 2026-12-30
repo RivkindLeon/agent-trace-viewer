@@ -1,0 +1,33 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:01.000Z",
+    "durationMs": 1000,
+    "models": [
+      "claude-sonnet-4-5-20250929"
+    ],
+    "turns": 1,
+    "toolCalls": 0,
+    "usage": {
+      "input": 150000,
+      "output": 100,
+      "cacheRead": 5001,
+      "cacheWrite": 5000
+    }
+  },
+  "stepKinds": [
+    "user",
+    "assistant"
+  ],
+  "findings": [
+    {
+      "kind": "context-pressure",
+      "stepIds": [
+        "pressure-answer:0"
+      ],
+      "summary": "Request context exceeded 80% of the model window"
+    }
+  ]
+}

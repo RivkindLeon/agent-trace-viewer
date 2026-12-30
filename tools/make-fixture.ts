@@ -294,6 +294,84 @@ export function makeStuckSameFailureFixture(): { sessionJsonl: string; expectedJ
     expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
 }
 
+export function makeStuckEditRevertFixture(): { sessionJsonl: string; expectedJson: string } {
+  const zeroUsage = { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const path = `${cwd}/src/example.ts`;
+  const records = [
+    { ...envelope('user', 0, 'revert-prompt', null),
+      message: { role: 'user', content: 'Try a change, then restore the invented text.' } },
+    assistant(1, 'revert-call-1', 'revert-prompt', [
+      { type: 'tool_use', id: 'toolu_revert_1', name: 'Edit',
+        input: { file_path: path, old_string: 'const answer = 1;', new_string: 'const answer = 2;' } },
+    ], zeroUsage),
+    result(2, 'revert-result-1', 'revert-call-1', 'toolu_revert_1', 'Updated file.'),
+    assistant(3, 'revert-call-2', 'revert-result-1', [
+      { type: 'tool_use', id: 'toolu_revert_2', name: 'Edit',
+        input: { file_path: path, old_string: 'const answer = 2;', new_string: 'const answer = 1;' } },
+    ], zeroUsage),
+    result(4, 'revert-result-2', 'revert-call-2', 'toolu_revert_2', 'Updated file.'),
+  ];
+  const expected = {
+    overview: { source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: at(4),
+      durationMs: 4000, models: [model], turns: 1, toolCalls: 2,
+      usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } },
+    stepKinds: ['user', 'tool', 'tool'],
+    findings: [{ kind: 'edit-revert', stepIds: ['revert-call-1:0', 'revert-call-2:0'],
+      summary: 'An earlier edit was reverted' }],
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
+export function makeStuckLongGapFixture(): { sessionJsonl: string; expectedJson: string } {
+  const zeroUsage = { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const later = '2026-01-01T00:07:03.000Z';
+  const records = [
+    { ...envelope('user', 0, 'gap-prompt', null),
+      message: { role: 'user', content: 'Inspect the invented project.' } },
+    assistant(1, 'gap-call', 'gap-prompt', [
+      { type: 'tool_use', id: 'toolu_gap_1', name: 'Bash', input: { command: 'ls src' } },
+    ], zeroUsage),
+    result(2, 'gap-result', 'gap-call', 'toolu_gap_1', 'example.ts'),
+    { ...assistant(3, 'gap-answer', 'gap-result', [
+      { type: 'text', text: 'The invented project contains one file.' },
+    ], zeroUsage), timestamp: later },
+  ];
+  const expected = {
+    overview: { source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: later,
+      durationMs: 423000, displayDuration: '7m 3s', models: [model], turns: 1, toolCalls: 1,
+      usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } },
+    stepKinds: ['user', 'tool', 'assistant'],
+    findings: [{ kind: 'long-gap', stepIds: ['gap-call:0', 'gap-answer:0'],
+      summary: 'No recorded step for 7 minutes' }],
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
+export function makeStuckContextPressureFixture(): { sessionJsonl: string; expectedJson: string } {
+  const response = assistant(1, 'pressure-answer', 'pressure-prompt', [
+    { type: 'text', text: 'The invented request is nearly full.' },
+  ], { input_tokens: 150_000, output_tokens: 100, cache_creation_input_tokens: 5_000,
+    cache_read_input_tokens: 5_001 });
+  response.message.model = 'claude-sonnet-4-5-20250929';
+  const records = [
+    { ...envelope('user', 0, 'pressure-prompt', null),
+      message: { role: 'user', content: 'Check the invented large context.' } },
+    response,
+  ];
+  const expected = {
+    overview: { source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: at(1),
+      durationMs: 1000, models: ['claude-sonnet-4-5-20250929'], turns: 1, toolCalls: 0,
+      usage: { input: 150_000, output: 100, cacheRead: 5_001, cacheWrite: 5_000 } },
+    stepKinds: ['user', 'assistant'],
+    findings: [{ kind: 'context-pressure', stepIds: ['pressure-answer:0'],
+      summary: 'Request context exceeded 80% of the model window' }],
+  };
+  return { sessionJsonl: `${records.map(item => JSON.stringify(item)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
 export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   const directory = resolve(root, 'claude-basic');
   const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -329,6 +407,8 @@ export function writeClaudeBrokenFixture(root = resolve('fixtures')): void {
 export function writeStuckFixtures(root = resolve('fixtures')): void {
   for (const [name, fixture] of [
     ['stuck-repeat', makeStuckRepeatFixture()], ['stuck-same-failure', makeStuckSameFailureFixture()],
+    ['stuck-edit-revert', makeStuckEditRevertFixture()], ['stuck-long-gap', makeStuckLongGapFixture()],
+    ['stuck-context-pressure', makeStuckContextPressureFixture()],
   ] as const) {
     const directory = resolve(root, name);
     mkdirSync(directory, { recursive: true });

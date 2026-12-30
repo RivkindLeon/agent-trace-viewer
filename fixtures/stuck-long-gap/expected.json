@@ -1,0 +1,36 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:07:03.000Z",
+    "durationMs": 423000,
+    "displayDuration": "7m 3s",
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 1,
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    }
+  },
+  "stepKinds": [
+    "user",
+    "tool",
+    "assistant"
+  ],
+  "findings": [
+    {
+      "kind": "long-gap",
+      "stepIds": [
+        "gap-call:0",
+        "gap-answer:0"
+      ],
+      "summary": "No recorded step for 7 minutes"
+    }
+  ]
+}
