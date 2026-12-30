@@ -67,3 +67,10 @@ patch text or a file's final state. Do not label ordinary user wait or accounted
 When a request's model cannot be identified uniquely from the normalized session, omit context-pressure findings
 rather than assign an arbitrary context window. The first window table includes only model IDs verified against
 official provider documentation on 2026-12-30; unknown models produce no pressure finding.
+
+## D-010 — 2026-12-30 — Redact nested keys and secret-named fields
+
+Export redaction must cover arbitrary normalized tool input, not just displayed text. Recursively redact string
+keys as well as values, and replace values of secret-named object fields in full. An unterminated private-key
+begin marker consumes the remainder of that string. These conservative rules may hide benign data but prevent
+partial disclosure of opaque tool inputs. The report counts replacements by category, without recording matches.

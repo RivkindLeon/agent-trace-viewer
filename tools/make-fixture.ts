@@ -372,6 +372,35 @@ export function makeStuckContextPressureFixture(): { sessionJsonl: string; expec
     expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
 }
 
+export function makeRedactionFixture(): { sessionJsonl: string; expectedJson: string } {
+  const planted = [
+    'These are invented markers, not usable credentials:',
+    'sk-FAKE123 ghp_FAKE123 github_pat_FAKE123 glpat-FAKE123 xoxb-FAKE123 AKIAFAKE123 AIzaFAKE123',
+    'API_TOKEN=pretendvalue',
+    'demo@example.test /Users/demo/project /home/demo/private',
+    '-----BEGIN RSA PRIVATE KEY-----',
+    'FAKE-KEY-MATERIAL',
+    '-----END RSA PRIVATE KEY-----',
+  ].join('\n');
+  const records = [
+    { ...envelope('user', 0, 'redaction-prompt', null),
+      message: { role: 'user', content: planted } },
+    assistant(1, 'redaction-answer', 'redaction-prompt', [
+      { type: 'text', text: 'All markers in this synthetic session are invented.' },
+    ], { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }),
+  ];
+  const expected = {
+    overview: { source: 'claude-code', id: sessionId, startedAt: at(0), endedAt: at(1),
+      durationMs: 1000, models: [model], turns: 1, toolCalls: 0,
+      usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0 } },
+    stepKinds: ['user', 'assistant'], findings: [],
+    redactionReport: { counts: { privateKey: 1, secretAssignment: 1, secretField: 0,
+      credentialPrefix: 7, email: 1, homePath: 3 } },
+  };
+  return { sessionJsonl: `${records.map(record => JSON.stringify(record)).join('\n')}\n`,
+    expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
+}
+
 export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   const directory = resolve(root, 'claude-basic');
   const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();
@@ -415,6 +444,14 @@ export function writeStuckFixtures(root = resolve('fixtures')): void {
     writeFileSync(resolve(directory, 'session.jsonl'), fixture.sessionJsonl);
     writeFileSync(resolve(directory, 'expected.json'), fixture.expectedJson);
   }
+}
+
+export function writeRedactionFixture(root = resolve('fixtures')): void {
+  const directory = resolve(root, 'redaction');
+  const fixture = makeRedactionFixture();
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(resolve(directory, 'session.jsonl'), fixture.sessionJsonl);
+  writeFileSync(resolve(directory, 'expected.json'), fixture.expectedJson);
 }
 
 function codexRecord(type: string, second: number, payload: unknown) {
@@ -621,6 +658,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   writeClaudeFilesFixture();
   writeClaudeBrokenFixture();
   writeStuckFixtures();
+  writeRedactionFixture();
   writeCodexFixtures();
   writeOpenClawFixtures();
 }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkFixtures } from './check-fixtures.ts';
-import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture, makeOpenClawBasicFixture, makeStuckContextPressureFixture, makeStuckEditRevertFixture, makeStuckLongGapFixture, makeStuckRepeatFixture, makeStuckSameFailureFixture } from './make-fixture.ts';
+import { makeClaudeBasicFixture, makeClaudeBrokenFixture, makeClaudeFilesFixture, makeClaudeSubagentFixture, makeCodexAbortedFixture, makeCodexBasicFixture, makeCodexPatchFixture, makeOpenClawBasicFixture, makeRedactionFixture, makeStuckContextPressureFixture, makeStuckEditRevertFixture, makeStuckLongGapFixture, makeStuckRepeatFixture, makeStuckSameFailureFixture } from './make-fixture.ts';
 
 test('claude-basic is reproducible and passes the fixture guard', () => {
   const fixture = makeClaudeBasicFixture();
@@ -90,6 +90,14 @@ for (const [name, makeFixture] of [
     assert.deepEqual(checkFixtures(resolve('fixtures')), []);
   });
 }
+
+test('redaction fixture is reproducible and contains only planted fake secrets', () => {
+  const fixture = makeRedactionFixture();
+  const directory = resolve('fixtures/redaction');
+  assert.equal(readFileSync(resolve(directory, 'session.jsonl'), 'utf8'), fixture.sessionJsonl);
+  assert.equal(readFileSync(resolve(directory, 'expected.json'), 'utf8'), fixture.expectedJson);
+  assert.deepEqual(checkFixtures(resolve('fixtures')), []);
+});
 
 test('openclaw-basic is reproducible and uses synthetic session-manager entries', () => {
   const fixture = makeOpenClawBasicFixture();

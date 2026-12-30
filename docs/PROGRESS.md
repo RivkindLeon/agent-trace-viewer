@@ -71,7 +71,7 @@ Done when: each finding fixture shows exactly its expected findings in CLI `--js
 
 ## M6 — Share
 
-- [ ] M6.1 `core/redact.ts` + report; fixture `redaction` with planted fake secrets of every pattern
+- [x] M6.1 `core/redact.ts` + report; fixture `redaction` with planted fake secrets of every pattern ([PR #41](https://github.com/RivkindLeon/agent-trace-viewer/pull/41))
 - [ ] M6.2 `atv export <file> -o out.html`: single file, redacted by default, `--no-redact` needs confirmation flag
 - [ ] M6.3 Export e2e: open from `file://`, zero network requests, no planted secret present in the HTML
 - [ ] M6.4 Performance: `tools/perf.ts` 5 MB session < 1.5 s parse+analyse in CI; timeline scroll stays responsive
