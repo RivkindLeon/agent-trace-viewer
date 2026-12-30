@@ -292,6 +292,15 @@ Applied to every string field on export. Patterns: common key prefixes (`sk-`, `
 `TOKEN|SECRET|PASSWORD|KEY`, e-mail addresses, `/Users/<name>`/`/home/<name>` → `~`. Returns the redacted
 session plus a report (counts per pattern). Tests use planted fake secrets in fixtures.
 
+For M6.1, `redactSession` returns a new normalized Session and `{ counts }` report; it never mutates the input.
+It recursively visits all string values and object keys, including nested tool input, warnings, links, and file
+paths. It also replaces the entire value under an object key containing `TOKEN|SECRET|PASSWORD|KEY`, even when
+the value is not a string. Redaction order is private-key blocks (including an unterminated begin marker),
+secret assignments, credential prefixes, e-mail addresses, then home paths. Each replacement increments that
+pattern's count once; matches hidden by an earlier replacement are not counted again. Report keys are
+`privateKey`, `secretAssignment`, `secretField`, `credentialPrefix`, `email`, and `homePath`. Synthetic fixture
+`redaction` plants each pattern, but uses only `/home/demo` and `/Users/demo` paths.
+
 ## CLI overview (M3.1)
 
 `atv [--json] <session.jsonl>` detects and parses one supported source. Unknown formats and read failures

@@ -1,0 +1,35 @@
+{
+  "overview": {
+    "source": "claude-code",
+    "id": "synthetic-claude-basic",
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "endedAt": "2026-01-01T00:00:01.000Z",
+    "durationMs": 1000,
+    "models": [
+      "claude-synthetic-model"
+    ],
+    "turns": 1,
+    "toolCalls": 0,
+    "usage": {
+      "input": 10,
+      "output": 5,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    }
+  },
+  "stepKinds": [
+    "user",
+    "assistant"
+  ],
+  "findings": [],
+  "redactionReport": {
+    "counts": {
+      "privateKey": 1,
+      "secretAssignment": 1,
+      "secretField": 0,
+      "credentialPrefix": 7,
+      "email": 1,
+      "homePath": 3
+    }
+  }
+}

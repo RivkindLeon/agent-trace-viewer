@@ -7,6 +7,6 @@ test('core package entry point loads', async () => {
     'analysisThresholds', 'analyzeSession', 'contextPressure',
     'detectClaude', 'detectCodex', 'detectOpenClaw', 'detectSource',
     'editRevert', 'estimateSessionCost', 'longGap', 'modelWindows', 'normalizeFailure',
-    'parseClaude', 'parseCodex', 'parseOpenClaw', 'prices', 'repeatedCommand', 'sameFailure',
+    'parseClaude', 'parseCodex', 'parseOpenClaw', 'prices', 'redactSession', 'repeatedCommand', 'sameFailure',
   ]);
 });
