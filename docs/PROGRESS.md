@@ -83,7 +83,10 @@ Done when: Claude exports a real session, greps the HTML for the user's name, ho
 - [x] M7.1 Final name, npm package name check (Leon) ([PR #45](https://github.com/RivkindLeon/agent-trace-viewer/pull/45))
 - [x] M7.2 Demo site: build `dist/` with 3 bundled synthetic samples (good run, looping run, subagents); mobile layout ([PR #46](https://github.com/RivkindLeon/agent-trace-viewer/pull/46))
 - [ ] M7.3 Deploy demo (static hosting decision — Leon), link in README
-- [ ] M7.4 README: what/why, 20-second GIF, install, privacy section, supported formats
+      2026-12-30 preflight: GitHub Pages API returned 404 and repository `has_pages` was false.
+      This job cannot enable Pages or add a deployment workflow under its repository-settings/workflow boundary;
+      no live demo URL was available. M7.4 proceeded independently.
+- [x] M7.4 README: what/why, 20-second GIF, install, privacy section, supported formats ([PR #47](https://github.com/RivkindLeon/agent-trace-viewer/pull/47))
 - [ ] M7.5 `npm publish` dry run; publish (Leon)
 - [ ] M7.6 Launch post draft: "What I learned reading 100 nights of my coding agent" (Claude drafts, Leon edits)
 
