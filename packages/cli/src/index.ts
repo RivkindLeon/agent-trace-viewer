@@ -1,12 +1,40 @@
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { analyzeSession, detectSource, parseClaude, parseCodex, parseOpenClaw } from '@agent-trace-viewer/core';
-import type { Session } from '@agent-trace-viewer/core';
+import { analyzeSession, detectSource, parseClaude, parseCodex, parseOpenClaw, redactSession } from '@agent-trace-viewer/core';
+import type { RedactionReport, Session } from '@agent-trace-viewer/core';
 import { openBrowser, startViewer } from './server.ts';
+import { renderExportHtml } from './export.ts';
 
 export { embedSession, startViewer } from './server.ts';
+export { renderExportHtml } from './export.ts';
 
-const usage = 'Usage: atv [--json] <session.jsonl|directory>\n       atv open <session.jsonl>\n';
+const usage = 'Usage: atv [--json] <session.jsonl|directory>\n       atv open <session.jsonl>\n       atv export <session.jsonl> -o <out.html> [--no-redact --confirm-unredacted]\n';
+
+function exportOptions(args: string[]): { input: string; output: string; unredacted: boolean; confirmed: boolean } | undefined {
+  let input = '';
+  let output = '';
+  let unredacted = false;
+  let confirmed = false;
+  for (let index = 1; index < args.length; index++) {
+    const arg = args[index]!;
+    if (arg === '-o' || arg === '--output') {
+      if (output || !args[index + 1] || args[index + 1]!.startsWith('-')) return undefined;
+      output = args[++index]!;
+    } else if (arg === '--no-redact') {
+      if (unredacted) return undefined;
+      unredacted = true;
+    } else if (arg === '--confirm-unredacted') {
+      if (confirmed) return undefined;
+      confirmed = true;
+    } else if (!arg.startsWith('-') && !input) input = arg;
+    else return undefined;
+  }
+  return input && output && (!confirmed || unredacted) ? { input, output, unredacted, confirmed } : undefined;
+}
+
+function formatRedactionReport(report: RedactionReport): string {
+  return `Redactions: ${Object.entries(report.counts).map(([pattern, count]) => `${pattern}=${count}`).join(', ')}\n`;
+}
 
 const sourceName: Record<Session['source'], string> = {
   'claude-code': 'Claude Code', codex: 'Codex', openclaw: 'OpenClaw', unknown: 'Unknown',
@@ -130,6 +158,28 @@ export async function runCli(
       return 0;
     } catch (error) {
       stderr(`atv: ${error instanceof Error ? error.message : 'Unable to open session'}\n`);
+      return 1;
+    }
+  }
+  if (args[0] === 'export') {
+    const options = exportOptions(args);
+    if (!options) { stderr(usage); return 1; }
+    if (options.unredacted && !options.confirmed) {
+      stderr('atv: --no-redact requires --confirm-unredacted\n');
+      return 1;
+    }
+    try {
+      const info = await stat(options.input);
+      if (!info.isFile()) throw new Error('Expected a session file');
+      const parsed = await parseSessionFile(options.input);
+      const redacted = options.unredacted ? null : redactSession(parsed);
+      const html = await renderExportHtml(redacted?.session ?? parsed);
+      await writeFile(options.output, html, { flag: 'wx', mode: 0o600 });
+      stdout(`Exported ${options.output} (${options.unredacted ? 'unredacted' : 'redacted'})\n`);
+      if (redacted) stdout(formatRedactionReport(redacted.report));
+      return 0;
+    } catch (error) {
+      stderr(`atv: ${error instanceof Error ? error.message : 'Unable to export session'}\n`);
       return 1;
     }
   }

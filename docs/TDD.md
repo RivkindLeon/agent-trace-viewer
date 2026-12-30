@@ -321,6 +321,14 @@ single file, not a directory.
 `atv export` writes one HTML file with the viewer JS/CSS and the **already redacted** normalised session
 inlined as JSON. It must open from `file://` with no network.
 
+For M6.2, `atv export <file> -o <out.html>` reads the built static viewer assets, inlines CSS and JS, and embeds
+the normalized session as escaped inert JSON. The default applies `redactSession` first and prints category
+counts. `--no-redact` is accepted only together with `--confirm-unredacted`; neither the normal `open` command
+nor the viewer silently disables redaction. Export refuses to overwrite an existing output file. The single HTML
+uses a restrictive meta Content Security Policy allowing only its inline assets and Blob worker, with
+`connect-src 'none'`. The output is created with mode `0600` on POSIX. M6.3 verifies the file in a browser
+and checks planted secrets are absent.
+
 ## Fixtures
 
 - **Never commit real logs.** Fixtures are produced by `tools/make-fixture.ts` from small hand-written

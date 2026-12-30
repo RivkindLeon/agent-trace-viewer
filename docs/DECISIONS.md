@@ -74,3 +74,10 @@ Export redaction must cover arbitrary normalized tool input, not just displayed 
 keys as well as values, and replace values of secret-named object fields in full. An unterminated private-key
 begin marker consumes the remainder of that string. These conservative rules may hide benign data but prevent
 partial disclosure of opaque tool inputs. The report counts replacements by category, without recording matches.
+
+## D-011 — 2026-12-30 — Explicit unredacted export and no overwrite
+
+`atv export` defaults to redacted HTML. An unredacted file requires both `--no-redact` and
+`--confirm-unredacted` in the same invocation; there is no interactive prompt, so scripted use remains explicit.
+Exports use exclusive creation and refuse to replace any existing file, including the source log. The redaction
+report prints category counts only. This chooses a reversible safe default without blocking local sharing.
