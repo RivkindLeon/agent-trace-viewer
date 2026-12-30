@@ -401,6 +401,29 @@ export function makeRedactionFixture(): { sessionJsonl: string; expectedJson: st
     expectedJson: `${JSON.stringify(expected, null, 2)}\n` };
 }
 
+/** Large invented Codex rollout for performance checks; it is never written to the repository. */
+export function makePerformanceSession(): string {
+  const records: string[] = [];
+  const timestamp = (index: number) => new Date(Date.UTC(2026, 0, 1) + index * 1000).toISOString();
+  const add = (type: string, index: number, payload: unknown) =>
+    records.push(JSON.stringify({ type, payload, timestamp: timestamp(index) }));
+  const padding = 'synthetic-result-'.repeat(4);
+  add('session_meta', 0, { id: 'synthetic-performance', timestamp: timestamp(0), cwd: '/home/demo/project' });
+  add('turn_context', 1, { model: 'codex-synthetic-model' });
+  add('response_item', 2, { type: 'message', role: 'user',
+    content: [{ type: 'input_text', text: 'Run invented performance checks.' }] });
+  for (let index = 0; index < 9_998; index++) {
+    const callId = `perf-${index}`;
+    add('response_item', 3 + index * 2, { type: 'function_call', name: 'shell_command', call_id: callId,
+      arguments: JSON.stringify({ command: `npm test -- unit-${index}`, note: padding }) });
+    add('response_item', 4 + index * 2, { type: 'function_call_output', call_id: callId,
+      output: JSON.stringify({ success: true, stdout: `Invented result ${index}: ${padding}` }) });
+  }
+  add('response_item', 19_999, { type: 'message', role: 'assistant',
+    content: [{ type: 'output_text', text: 'All invented performance checks completed.' }] });
+  return `${records.join('\n')}\n`;
+}
+
 export function writeClaudeBasicFixture(root = resolve('fixtures')): void {
   const directory = resolve(root, 'claude-basic');
   const { sessionJsonl, expectedJson } = makeClaudeBasicFixture();

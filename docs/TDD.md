@@ -346,3 +346,9 @@ or external JS/CSS asset fails the test.
 
 `tools/perf.ts` generates a 5 MB / 20 000-line synthetic session; parse + analyse must finish in < 1.5 s in
 Node on CI. The timeline renders only visible rows.
+
+For M6.4, `tools/make-fixture.ts` generates the large Codex rollout in memory (never committed as a log).
+`npm run perf` checks exactly 20,000 records, 5–6 MiB, 10,000 normalized steps, no warnings/findings, and
+parse plus analysis below 1.5 s in an isolated Node process. `npm run check` includes that gate. Browser smoke
+loads the same generated input, scrolls the Timeline to the middle and end, and requires at most 30 rendered
+step rows and each scroll update within three seconds.
