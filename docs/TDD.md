@@ -316,6 +316,16 @@ nested directories are ignored. Unsupported or unreadable JSONL files are skippe
 unexpected parser failures remain errors. An empty result prints a short message. `--json` is valid only for a
 single file, not a directory.
 
+## Demo build
+
+The static `dist/` viewer includes three normalized sessions generated at build time from
+`tools/make-fixture.ts`: a clean run, a repeated-command loop, and a subagent run. The
+sessions live in `demo.js`, separate from `app.js`, so redacted single-file exports omit
+them entirely. The landing page offers one-click sample buttons without fetching or uploading data. Opening
+a sample resets the active view and cancels any in-flight local-file parse response.
+The viewer remains usable at a 390 px mobile viewport, with sample buttons stacked
+and tabs horizontally scrollable without widening the document.
+
 ## Export
 
 `atv export` writes one HTML file with the viewer JS/CSS and the **already redacted** normalised session

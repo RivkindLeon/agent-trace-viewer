@@ -13,6 +13,10 @@ import type { ParseRequest, ParseResponse } from './protocol.ts';
 import './style.css';
 
 declare const __ATV_WORKER_SOURCE__: string;
+declare const __ATV_DEMO_SESSIONS__: {
+  id: string; label: string; description: string; session: Session;
+}[];
+const demoSessions = typeof __ATV_DEMO_SESSIONS__ === 'undefined' ? [] : __ATV_DEMO_SESSIONS__;
 
 const sourceLabel: Record<Session['source'], string> = {
   'claude-code': 'Claude Code', codex: 'Codex CLI', openclaw: 'OpenClaw', unknown: 'Unknown',
@@ -105,6 +109,17 @@ function App() {
     }
   };
 
+  const openDemo = (demo: (typeof demoSessions)[number]) => {
+    ++requestId.current;
+    setSession(demo.session);
+    setFileName(demo.label);
+    setView('overview');
+    setFocusedStepId(null);
+    setHighlightedStepIds([]);
+    setStatus('');
+    setError('');
+  };
+
   const overview = session ? summarizeSession(session) : null;
   const findings = useMemo(() => session && view === 'stuck' ? analyzeSession(session) : [], [session, view]);
   return <main class="shell">
@@ -128,6 +143,13 @@ function App() {
       <button type="button" class="choose-button" onClick={() => fileInput.current?.click()}>Choose a file</button>
       <input ref={fileInput} class="visually-hidden" type="file" accept=".jsonl,application/json" aria-label="Choose a session JSONL file"
         onChange={event => { void openFile(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />
+      {demoSessions.length > 0 && <><div class="demo-divider">or open a synthetic sample</div>
+      <div class="demo-samples" aria-label="Sample sessions">
+        {demoSessions.map(demo => <button type="button" class="demo-button" key={demo.id}
+          onClick={() => openDemo(demo)}>
+          <strong>{demo.label}</strong><span>{demo.description}</span>
+        </button>)}
+      </div></>}
       <div class="drop-footnote">Your file never leaves this browser. No accounts, uploads, or analytics.</div>
     </section>
     {status && <p class="notice" role="status">{status}</p>}

@@ -23,7 +23,7 @@ test('local viewer serves only built assets and an inert preloaded synthetic ses
     assert.equal(html.includes('</script><script>alert(1)</script>'), false);
     assert.equal(JSON.parse(html.match(/<script id="preloaded-session" type="application\/json">(.*?)<\/script>/s)![1]!).id,
       session.id);
-    for (const [asset, type] of [['app.js', 'text/javascript'], ['app.css', 'text/css']] as const) {
+    for (const [asset, type] of [['app.js', 'text/javascript'], ['demo.js', 'text/javascript'], ['app.css', 'text/css']] as const) {
       const assetResponse = await fetch(new URL(asset, url));
       assert.equal(assetResponse.status, 200);
       assert.match(assetResponse.headers.get('content-type') ?? '', new RegExp(type));
