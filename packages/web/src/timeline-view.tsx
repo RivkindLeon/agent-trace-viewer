@@ -8,7 +8,9 @@ const clock = (at: string): string => {
   return Number.isFinite(date) ? new Date(date).toLocaleTimeString('en-US', { hour12: false }) : '--:--:--';
 };
 
-export function TimelineView({ session, focusedStepId = null }: { session: Session; focusedStepId?: string | null }) {
+export function TimelineView({ session, focusedStepId = null, highlightedStepIds = [] }: {
+  session: Session; focusedStepId?: string | null; highlightedStepIds?: string[];
+}) {
   const [collapsed, setCollapsed] = useState<Set<Step['lane']>>(() =>
     new Set(session.steps.map(step => step.lane).filter(lane => lane !== 'main')));
   const [scrollTop, setScrollTop] = useState(0);
@@ -16,6 +18,7 @@ export function TimelineView({ session, focusedStepId = null }: { session: Sessi
   const [selected, setSelected] = useState<Step | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => timelineRows(session, collapsed), [session, collapsed]);
+  const highlighted = useMemo(() => new Set(highlightedStepIds), [highlightedStepIds]);
   const range = visibleRange(rows.length, scrollTop, viewportHeight);
 
   useEffect(() => {
@@ -31,14 +34,16 @@ export function TimelineView({ session, focusedStepId = null }: { session: Sessi
     if (!focusedStepId) return;
     const step = session.steps.find(item => item.id === focusedStepId);
     if (!step) return;
-    setSelected(step);
-    if (step.lane !== 'main') setCollapsed(previous => {
-      if (!previous.has(step.lane)) return previous;
+    if (!highlightedStepIds.length) setSelected(step);
+    const lanes = new Set(session.steps.filter(item => item.id === focusedStepId || highlighted.has(item.id))
+      .map(item => item.lane));
+    setCollapsed(previous => {
+      if (![...lanes].some(lane => previous.has(lane))) return previous;
       const next = new Set(previous);
-      next.delete(step.lane);
+      for (const lane of lanes) next.delete(lane);
       return next;
     });
-  }, [session, focusedStepId]);
+  }, [session, focusedStepId, highlightedStepIds, highlighted]);
 
   useEffect(() => {
     if (!focusedStepId) return;
@@ -77,7 +82,7 @@ export function TimelineView({ session, focusedStepId = null }: { session: Sessi
         </div>;
         const step = row.step;
         return <div role="listitem" key={`${step.id}-${range.start + index}`}>
-          <button type="button" class={`timeline-row step-row kind-${step.kind} ${step.tool?.isError ? 'step-error' : ''} ${focusedStepId === step.id ? 'step-focused' : ''}`}
+          <button type="button" class={`timeline-row step-row kind-${step.kind} ${step.tool?.isError ? 'step-error' : ''} ${focusedStepId === step.id ? 'step-focused' : ''} ${highlighted.has(step.id) ? 'step-in-finding' : ''}`}
             aria-label={`Inspect ${step.kind} step at ${clock(step.at)}`} onClick={() => setSelected(step)}>
           <span class="step-clock">{clock(step.at)}</span>
           <span class="step-track"><span class="step-marker" style={{ left: `${row.offset}%` }} /></span>

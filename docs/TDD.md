@@ -278,6 +278,13 @@ window table. Codex `input` already includes cache tokens; Claude Code and OpenC
 mixed models are omitted instead of guessed. All three analyses return `{ kind, stepIds, summary }` findings
 with no input text or paths in the summary.
 
+For M5.6, the Stuck tab runs the same pure `analyzeSession` as CLI JSON on the in-memory normalized session.
+It lists findings in analyzer order or an explicit empty state. Selecting a finding switches to Timeline, expands
+lanes containing span steps, and scrolls the first evidence step into the virtualized viewport. Every step between
+the first and last evidence steps is highlighted as the span, including intervening steps that were not direct
+evidence. The inspector remains closed until a step is clicked, so the highlight is immediately visible.
+Findings never expose raw tool input or error text in their summaries.
+
 ## Redaction (`core/redact.ts`)
 
 Applied to every string field on export. Patterns: common key prefixes (`sk-`, `ghp_`, `xox`, `AKIA`, …),
