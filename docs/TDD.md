@@ -326,6 +326,13 @@ a sample resets the active view and cancels any in-flight local-file parse respo
 The viewer remains usable at a 390 px mobile viewport, with sample buttons stacked
 and tabs horizontally scrollable without widening the document.
 
+For M7.3, the public demo is a static ChatGPT Site. `npm run demo:package` builds the viewer and prepares
+`release/demo-site/` with exactly `index.html`, `app.js`, `app.css`, `demo.js`, and a static hosting manifest.
+The Site source repository receives that payload; publishing uses the Sites saved-version deployment flow.
+The demo must load without login, serve all four assets, show three synthetic samples, and fit a 390 px viewport.
+Tests verify the deployment payload is byte-for-byte identical to the built viewer; a live Chromium smoke check
+verifies the published URL separately from the local `file://` tests.
+
 ## Export
 
 `atv export` writes one HTML file with the viewer JS/CSS and the **already redacted** normalised session

@@ -98,3 +98,12 @@ both executable bins and omitted the private core dependency. Build a separate `
 bundled Node 26 CLI and the static viewer assets, then check its tarball and installed command on a clean
 temporary prefix. Keep `release/` generated and ignored. Version 0.1.0 is a reversible pre-release default;
 actual npm publication remains pending registry authentication and a final self-review.
+
+## D-014 — 2026-12-31 — Host the public demo as a static ChatGPT Site (answers Q-3)
+
+GitHub Pages was unavailable without changing repository settings or adding a workflow, which this job must
+not do. The owner has an available static Sites host, so the four-file `dist/` viewer is published publicly at
+https://agent-log-lens-demo.leonr236.chatgpt.site/. This is a reversible hosting choice: the site contains only
+build artifacts and synthetic samples, while local files are still parsed entirely in the browser. The Site's
+source repository is separate from this GitHub repository; `npm run demo:package` prepares the exact static
+payload and hosting manifest for future updates. No server runtime, credentials, or real logs are deployed.
