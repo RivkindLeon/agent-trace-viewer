@@ -9,6 +9,7 @@
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
     "build": "node tools/build-web.ts && node tools/build-release.ts",
+    "demo:package": "npm run build && node tools/package-demo.ts",
     "e2e": "playwright install chromium --only-shell && node --test packages/web/e2e/*.test.ts",
     "test": "node --test packages/*/test/*.test.ts tools/*.test.ts",
     "check:fixtures": "node tools/check-fixtures.ts",

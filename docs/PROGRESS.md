@@ -82,10 +82,10 @@ Done when: Claude exports a real session, greps the HTML for the user's name, ho
 
 - [x] M7.1 Final name, npm package name check (Leon) ([PR #45](https://github.com/RivkindLeon/agent-trace-viewer/pull/45))
 - [x] M7.2 Demo site: build `dist/` with 3 bundled synthetic samples (good run, looping run, subagents); mobile layout ([PR #46](https://github.com/RivkindLeon/agent-trace-viewer/pull/46))
-- [ ] M7.3 Deploy demo (static hosting decision — Leon), link in README
-      2026-12-30 preflight: GitHub Pages API returned 404 and repository `has_pages` was false.
-      This job cannot enable Pages or add a deployment workflow under its repository-settings/workflow boundary;
-      no live demo URL was available. M7.4 proceeded independently.
+- [x] M7.3 Deploy demo (static hosting decision — Leon), link in README
+      ([PR #50](https://github.com/RivkindLeon/agent-trace-viewer/pull/50)). Public static Site:
+      https://agent-log-lens-demo.leonr236.chatgpt.site/. HTTP assets and 390 px Chromium smoke passed;
+      a check on Leon's physical phone remains unverified.
 - [x] M7.4 README: what/why, 20-second GIF, install, privacy section, supported formats ([PR #47](https://github.com/RivkindLeon/agent-trace-viewer/pull/47))
 - [ ] M7.5 `npm publish` dry run; publish (Leon)
       2026-12-30: initial dry run from `packages/cli` omitted both bins and the private workspace dependency;

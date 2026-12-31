@@ -6,6 +6,8 @@
 
 The walkthrough uses only generated, synthetic sessions: a clean run, a repeated-command loop, and a subagent run. The same samples are bundled with the static viewer in `dist/`; open `dist/index.html` after building to try them without a log or an account.
 
+**[Try the public demo](https://agent-log-lens-demo.leonr236.chatgpt.site/)** — open a synthetic sample or drop a local JSONL file. Parsing stays in your browser.
+
 ## Install and try it
 
 Node.js 26 is required. The npm package is not published yet; run from source for now:
