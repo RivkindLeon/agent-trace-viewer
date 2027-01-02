@@ -359,6 +359,15 @@ or external JS/CSS asset fails the test.
 - A CI check fails if a fixture contains a home path that is not `/home/demo` or `/Users/demo`, or anything the
   redaction patterns match outside `fixtures/redaction/`.
 
+## npm release validation
+
+M7.5 validates the generated standalone `release/` package with `npm publish --dry-run --json`,
+compares its file list to `npm pack --dry-run`, and installs the tarball into a clean temporary
+prefix. Both `atv` and `agent-log-lens` bins must run; the latter is exercised through offline
+`npx --no-install` so the smoke test does not depend on registry publication. Dry-run is not
+publication: a registry-authenticated publish and a registry-backed `npx` check remain separate
+gates. Never publish the private workspace `packages/cli` package.
+
 ## Performance
 
 `tools/perf.ts` generates a 5 MB / 20 000-line synthetic session; parse + analyse must finish in < 1.5 s in

@@ -13,8 +13,13 @@ test('npm release contains a runnable CLI, viewer assets, and no private workspa
     assert.equal(metadata.private, undefined);
     assert.equal(metadata.name, 'agent-log-lens');
     assert.equal(metadata.bin.atv, 'packages/cli/bin/atv.js');
+    assert.equal(metadata.bin['agent-log-lens'], metadata.bin.atv);
     const pack = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', root], { encoding: 'utf8' }))[0];
+    const publish = JSON.parse(execFileSync('npm', ['publish', '--dry-run', '--json', root],
+      { encoding: 'utf8' }))['agent-log-lens'];
+    assert.equal(publish.id, 'agent-log-lens@0.1.0');
     const files = pack.files.map((file: { path: string }) => file.path);
+    assert.deepEqual(publish.files.map((file: { path: string }) => file.path), files);
     for (const required of ['package.json', 'README.md', 'LICENSE', 'dist/index.html', 'dist/app.js',
       'dist/app.css', 'dist/demo.js', 'packages/cli/bin/atv.js']) assert.ok(files.includes(required), required);
     assert.equal(files.some((file: string) => /(?:fixtures|test|\.jsonl)/.test(file)), false);
@@ -27,6 +32,9 @@ test('npm release contains a runnable CLI, viewer assets, and no private workspa
     const installedOutput = execFileSync(installedBin, [resolve('fixtures/claude-basic/session.jsonl')],
       { encoding: 'utf8' });
     assert.match(installedOutput, /Session: synthetic-claude-basic/);
+    const npxOutput = execFileSync('npx', ['--offline', '--no-install', 'agent-log-lens',
+      resolve('fixtures/claude-basic/session.jsonl')], { cwd: directory, encoding: 'utf8' });
+    assert.match(npxOutput, /Session: synthetic-claude-basic/);
 
     const bin = resolve(root, 'packages/cli/bin/atv.js');
     const session = resolve('fixtures/claude-basic/session.jsonl');
