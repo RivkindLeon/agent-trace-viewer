@@ -88,11 +88,12 @@ Done when: Claude exports a real session, greps the HTML for the user's name, ho
       a check on Leon's physical phone remains unverified.
 - [x] M7.4 README: what/why, 20-second GIF, install, privacy section, supported formats ([PR #47](https://github.com/RivkindLeon/agent-trace-viewer/pull/47))
 - [x] M7.5a `npm publish --dry-run` on the standalone release; verify package contents and an offline
-      clean-prefix `npx agent-log-lens` invocation (PR pending). The initial `packages/cli` dry run omitted
-      both bins; PR #48 added the standalone release package. The 2027-01-02 dry run passed.
+      clean-prefix `npx agent-log-lens` invocation ([PR #51](https://github.com/RivkindLeon/agent-trace-viewer/pull/51)).
+      The initial `packages/cli` dry run omitted both bins; PR #48 added the standalone release package.
+      The 2027-01-02 dry run passed.
 - [ ] M7.5b Publish `agent-log-lens@0.1.0` to npm and verify registry-backed `npx` on a clean machine.
       On 2027-01-02 `npm whoami` returned ENEEDAUTH and the protected secret store was empty;
-      `npm view agent-log-lens version` returned 404. No publish was attempted. Do not publish the
+      `npm view agent-log-lens version` returned 404. No live publish was attempted. Do not publish the
       private workspace package.
 - [x] M7.6 Launch post draft: "What I learned reading 100 nights of my coding agent" (Claude drafts, Leon edits) ([PR #49](https://github.com/RivkindLeon/agent-trace-viewer/pull/49); empirical claims and links explicitly await verification before publication)
 
